@@ -1,0 +1,13 @@
+﻿__pycache__/
+*.pyc
+.pytest_cache/
+weights/
+data/*
+!data/umbilicus/
+outputs/
+runs/
+*.pth
+*.pt
+*.safetensors
+*.npz
+*.zarr/

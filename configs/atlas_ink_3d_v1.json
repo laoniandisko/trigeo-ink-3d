@@ -1,0 +1,100 @@
+{
+  "name": "AtlasInk3D_v1_Final",
+  "wsm_v2_ckpt": "weights/wsm_v2_ckpt_025000.pt",
+  "atlas_topo_ckpt": "weights/atlas_topo_net_v1.safetensors",
+  "use_surgical_atn": true,
+  "fusion_mode": "power",
+  "power_p": 0.35,
+  "eps_floor": 0.01,
+  "slab_offsets": [
+    -5,
+    -4,
+    -3,
+    -2,
+    -1,
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "outer_tap_amp": 0.4,
+  "far_tap_amp": 0.2,
+  "readers": [
+    {
+      "name": "m6_raw",
+      "arch": "hybrid",
+      "path": "weights/readers/m6_raw.pth",
+      "pu_floor": 0.25,
+      "weight": 0.22
+    },
+    {
+      "name": "w2_m4pu_ep02",
+      "arch": "hybrid",
+      "path": "weights/readers/w2_m4pu_ep02.pth",
+      "pu_floor": 0.25,
+      "weight": 0.22
+    },
+    {
+      "name": "w2_arg_ep02",
+      "arch": "hybrid",
+      "path": "weights/readers/w2_arg_ep02.pth",
+      "pu_floor": 0.0,
+      "weight": 0.16
+    },
+    {
+      "name": "w2_rv3_ep08",
+      "arch": "hybrid",
+      "path": "weights/readers/w2_rv3_ep08.pth",
+      "pu_floor": 0.0,
+      "weight": 0.16
+    },
+    {
+      "name": "w2_v4pu_ep04",
+      "arch": "hybrid",
+      "path": "weights/readers/w2_v4pu_ep04.pth",
+      "pu_floor": 0.25,
+      "weight": 0.24
+    }
+  ],
+  "benchmark_eval_p0": {
+    "label": "C8_Pow035_5M_LeanFast",
+    "mode": "power",
+    "power_p": 0.35,
+    "eps_floor": 0.01,
+    "weights": {
+      "m6_raw": 0.22,
+      "w2_m4pu_ep02": 0.22,
+      "w2_arg_ep02": 0.16,
+      "w2_rv3_ep08": 0.16,
+      "w2_v4pu_ep04": 0.24
+    },
+    "leg_roc": 0.8842678010679902,
+    "leg_pr": 0.9061764896068214,
+    "lb_roc": 0.8074113897581272,
+    "lb_pr": 0.8082949600003703,
+    "lb_roc_d0": 0.8057579717451174,
+    "lb_pr_d0": 0.8078104083755027,
+    "lb_bleed35": 0.7673438383239012,
+    "blank_max": 0.2677447199821472,
+    "blank_gt35_pct": 0.0
+  },
+  "refiner_alpha": 0.0,
+  "benchmark_eval_p0_final": {
+    "leg_roc": 0.8842685565052921,
+    "leg_pr": 0.9061762723397481,
+    "leg_bleed35": 0.6679613990910542,
+    "lb_roc": 0.8074075117701841,
+    "lb_pr": 0.8082870576132413,
+    "lb_roc_d0": 0.8057386090940292,
+    "lb_pr_d0": 0.8077997167625058,
+    "lb_bleed35": 0.767344129170294,
+    "lb_vr": 0.6611572960930414,
+    "lb_fr": 0.5644340466160889,
+    "blank_max": 0.267822265625,
+    "blank_gt35_pct": 0.0
+  },
+  "wsm_v2_hf_repo": "scrollprize/winding_surface_model_v2",
+  "wsm_v2_hf_file": "wsm_v2_ckpt_025000.pt"
+}

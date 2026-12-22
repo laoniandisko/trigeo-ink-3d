@@ -1,0 +1,107 @@
+"""Automated Compliance, Locality (<=2.50mm), and Zero-Leak Audit Suite for AtlasInk3D."""
+from __future__ import annotations
+
+import ast
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+GP_VOLS = ROOT / "compliance/gp_volumes.json"
+MANIFEST_DIR = ROOT / "compliance/manifests"
+
+FORBIDDEN_EVAL_SCROLLS = {
+    "PHerc1447", "PHerc0814", "PHerc0009B",
+    "PHerc0211", "PHerc0358", "PHerc1218", "PHerc0191", "PHerc0813",
+}
+
+
+def test_compliance_firewall_blocks_reserved_gp_top_third():
+    from compliance.firewall import ComplianceFirewall
+
+    fw = ComplianceFirewall(GP_VOLS)
+    gp = json.loads(GP_VOLS.read_text(encoding="utf-8"))["volumes"]
+
+    for scroll, info in gp.items():
+        rz0, rz1 = info["reserved_z_range"]
+        vid = info["volume_id"]
+        # Training inside reserved top-1/3 MUST raise
+        with pytest.raises(Exception):
+            fw.check_region(scroll, vid, (rz0, rz0 + 256), mode="train", dataset_tag="pytest")
+        # Training inside safety margin (within 256 vox below reserved Z) MUST raise
+        with pytest.raises(Exception):
+            fw.check_region(scroll, vid, (rz0 - 200, rz0 + 56), mode="train", dataset_tag="pytest")
+        # Training strictly below safe_train_z_range MUST pass
+        safe_hi = info["safe_train_z_range"][1]
+        if safe_hi >= 512:
+            fw.check_region(scroll, vid, (100, 356), mode="train", dataset_tag="pytest")
+
+
+def test_training_manifests_zero_reserved_and_zero_eval_leak():
+    from compliance.firewall import ComplianceFirewall
+
+    fw = ComplianceFirewall(GP_VOLS)
+    gp = json.loads(GP_VOLS.read_text(encoding="utf-8"))["volumes"]
+
+    for mf_name in ("phase2_master_train_manifest.jsonl", "phase4_refiner_cubes.jsonl"):
+        mp = MANIFEST_DIR / mf_name
+        if not mp.exists():
+            continue
+        lines = [l for l in mp.read_text(encoding="utf-8").splitlines() if l.strip()]
+        assert len(lines) > 0
+        for line in lines:
+            rec = json.loads(line)
+            sc = rec["scroll"]
+            assert sc not in FORBIDDEN_EVAL_SCROLLS, f"Eval scroll leaked into {mf_name}: {rec}"
+            assert "w044" not in str(rec.get("id", "")).lower(), f"w044 leaked into {mf_name}: {rec}"
+            if sc in gp and "z_range" in rec:
+                z0, z1 = int(rec["z_range"][0]), int(rec["z_range"][1])
+                fw.check_region(sc, gp[sc]["volume_id"], (z0, z1), mode="train", dataset_tag="pytest_manifest")
+                if sc == "PHerc0800":
+                    assert not (9600 <= z0 <= 11200), f"PHerc0800 eval crop overlap: {rec}"
+
+
+    # Also audit portable compliance/training_regions.csv shipped in release
+    csv_p = ROOT / "compliance/training_regions.csv"
+    if csv_p.exists():
+        import csv
+        with csv_p.open("r", encoding="utf-8") as f:
+            rows = list(csv.DictReader(f))
+        assert len(rows) > 0
+        for row in rows:
+            sc = row["scroll"]
+            assert sc not in FORBIDDEN_EVAL_SCROLLS, f"Eval scroll leaked into training_regions.csv: {row}"
+            assert "w044" not in row["sample_id"].lower(), f"w044 leaked into training_regions.csv: {row}"
+            if sc in gp and row.get("z_min") and row.get("z_max"):
+                z0, z1 = int(row["z_min"]), int(row["z_max"])
+                fw.check_region(sc, gp[sc]["volume_id"], (z0, z1), mode="train", dataset_tag="pytest_csv")
+                if sc == "PHerc0800":
+                    assert not (9600 <= z0 <= 11200), f"PHerc0800 eval crop overlap: {row}"
+
+
+def test_crop_size_within_2p5mm_rule_all_gp_scrolls():
+    gp = json.loads(GP_VOLS.read_text(encoding="utf-8"))["volumes"]
+    side = 256
+    for scroll, info in gp.items():
+        vox_um = float(info["voxel_size_um"])
+        crop_mm = side * vox_um / 1000.0
+        assert crop_mm <= 2.50, f"{scroll}: 256 vox * {vox_um} um = {crop_mm:.3f} mm > 2.50 mm!"
+
+
+def test_zero_private_v28_weights_and_standalone_imports():
+    forbidden_tokens = ("v2p8_weights", "argus_peel_v7", "reader_v3_peel_v7", "sf3_ckpt", "sign_head_sf3")
+    check_files = list((ROOT / "atlas_ink_3d").rglob("*.py")) + [ROOT / "predict_volume.py"]
+    for py_path in check_files:
+        src = py_path.read_text(encoding="utf-8")
+        tree = ast.parse(src)
+        for node in ast.walk(tree):
+            if isinstance(node, (ast.Import, ast.ImportFrom)):
+                mod = getattr(node, "module", "") or ""
+                assert "v2p8" not in mod and "sf3" not in mod, f"Forbidden import {mod} in {py_path.name}"
+                assert not mod.startswith("ink3d"), f"Non-standalone external import '{mod}' in {py_path}"
+        for tok in forbidden_tokens:
+            assert tok not in src, f"Forbidden private reference '{tok}' found in {py_path.name}"
