@@ -93,7 +93,7 @@ def test_crop_size_within_2p5mm_rule_all_gp_scrolls():
 
 
 def test_zero_private_v28_weights_and_standalone_imports():
-    forbidden_tokens = ("v2p8_weights", "argus_peel_v7", "reader_v3_peel_v7", "sf3_ckpt", "sign_head_sf3")
+    forbidden_tokens = ("v2p8_weights", "argus_peel_v7", "reader_v3_peel_v7", "sf3_ckpt", "sign_head_sf3", "reader-v5.pt")
     check_files = list((ROOT / "atlas_ink_3d").rglob("*.py")) + [ROOT / "predict_volume.py"]
     for py_path in check_files:
         src = py_path.read_text(encoding="utf-8")
@@ -105,3 +105,20 @@ def test_zero_private_v28_weights_and_standalone_imports():
                 assert not mod.startswith("ink3d"), f"Non-standalone external import '{mod}' in {py_path}"
         for tok in forbidden_tokens:
             assert tok not in src, f"Forbidden private reference '{tok}' found in {py_path.name}"
+
+
+def test_v2_config_and_vol3d_mit_architecture():
+    import torch
+    from atlas_ink_3d.models.reader_v5_mit import AtlasReaderV5MIT, LAYERS
+
+    v2_cfg = json.loads((ROOT / "configs/atlas_ink_3d_v2.json").read_text(encoding="utf-8"))
+    assert v2_cfg["geometry_mode"] == "trigeo"
+    assert abs(sum(v2_cfg["trigeo_weights"].values()) - 1.0) < 1e-6
+    assert abs(sum(v2_cfg["dual_weights"].values()) - 1.0) < 1e-6
+    assert v2_cfg["vol3d_reader_ckpt"].endswith("atlas_reader_v5_mit_v2.pth")
+    m = AtlasReaderV5MIT(widths=(8, 16, 32, 64, 96, 128), w_plain=0.45).eval()
+    with torch.no_grad():
+        lg, dz, pol = m(torch.zeros((1, 1, LAYERS, 32, 32)))
+    assert lg.shape == (1, 1, 32, 32)
+    assert dz.shape == (1, 1, 32, 32)
+    assert pol.shape == (1,)

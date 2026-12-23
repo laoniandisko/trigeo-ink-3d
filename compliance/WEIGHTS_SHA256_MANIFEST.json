@@ -17,7 +17,7 @@
   },
   {
     "file": "weights/readers/m6_raw.pth",
-    "role": "Stage-2 2.5D peeled sheet reader (m6_raw)",
+    "role": "Stage-2 2.5D ink reader (m6_raw)",
     "size_mb": 131.95,
     "sha256": "586d06892d9967f86d78ca45d57f648c519e1f26cc1139633032d21ff03839b7",
     "license": "MIT",
@@ -25,7 +25,7 @@
   },
   {
     "file": "weights/readers/w2_m4pu_ep02.pth",
-    "role": "Stage-2 2.5D peeled sheet reader (w2_m4pu_ep02)",
+    "role": "Stage-2 2.5D ink reader (w2_m4pu_ep02)",
     "size_mb": 260.26,
     "sha256": "5165b339a980c9ed3d387248a7af6bc89a13f7e2ba1057181608befcdace6367",
     "license": "MIT",
@@ -33,7 +33,7 @@
   },
   {
     "file": "weights/readers/w2_arg_ep02.pth",
-    "role": "Stage-2 2.5D peeled sheet reader (w2_arg_ep02)",
+    "role": "Stage-2 2.5D ink reader (w2_arg_ep02)",
     "size_mb": 260.26,
     "sha256": "0940d169c2890662e1841438c0f5755e32fef3077463bef4d3792982c2531d47",
     "license": "MIT",
@@ -41,7 +41,7 @@
   },
   {
     "file": "weights/readers/w2_rv3_ep08.pth",
-    "role": "Stage-2 2.5D peeled sheet reader (w2_rv3_ep08)",
+    "role": "Stage-2 2.5D ink reader (w2_rv3_ep08)",
     "size_mb": 260.26,
     "sha256": "a509e8774a036e8f3f78561c0489649c946b198b4fd7206ccb352e17ca702aaf",
     "license": "MIT",
@@ -49,10 +49,18 @@
   },
   {
     "file": "weights/readers/w2_v4pu_ep04.pth",
-    "role": "Stage-2 2.5D peeled sheet reader (w2_v4pu_ep04)",
+    "role": "Stage-2 2.5D ink reader (w2_v4pu_ep04)",
     "size_mb": 260.26,
     "sha256": "d76595c19ea087528c3a2de5975a9f73980ff684a5e3dd8f0d5af583912c0549",
     "license": "MIT",
     "upstream": "Fine-tuned from domenicor046/reader-v4 on 533 compliant Wave-2 peel-parity shards"
+  },
+  {
+    "file": "weights/readers/atlas_reader_v5_mit_v2.pth",
+    "role": "Stage-2 21-layer 3D Volumetric Auto-Focus ink reader (AtlasReaderV5-MIT v2)",
+    "size_mb": 116.16,
+    "sha256": "716859b78d3e204eb0e5a21aec898a03c0aaa52223c6c932df18f91c939b8e17",
+    "license": "MIT",
+    "upstream": "Trained 100% from scratch on 533 compliant 21-layer shards using MIT VolumetricReader+AutoFocus architecture (adapted from DomRusso2/reader-v5, zero CC-BY-NC weights)"
   }
 ]

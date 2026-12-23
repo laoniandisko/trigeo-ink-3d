@@ -1,6 +1,6 @@
 # Third-Party Notices & Open-Source Attribution
 
-`AtlasInk3D` is released under the MIT License and builds exclusively on officially cleared open-source
+`AtlasInk3D v2` is released under the MIT License and builds exclusively on officially cleared open-source
 Vesuvius Challenge foundation models and MIT/Apache-2.0 software components:
 
 1. **ScrollPrize DINOvol & Winding Surface Model v2 (`WSM-v2`)**
@@ -19,6 +19,14 @@ Vesuvius Challenge foundation models and MIT/Apache-2.0 software components:
    - `ruiconte/argus-v3` — MIT License
    - Usage: Foundation initializations for our compliant Peel-Mask Parity Wave-2 multi-family readers (`m6_raw`, `w2_m4pu_ep02`, `w2_arg_ep02`, `w2_rv3_ep08`, `w2_v4pu_ep04`).
 
-4. **Upstream Open-Source Model Loader & Sheet-Peeling Utility Primitives**
+4. **Reader V5 Volumetric 3D Auto-Focus Architecture (`AtlasReaderV5-MIT`)**
+   - Source: `DomRusso2/reader-v5` (`network.py`) — MIT License (Copyright (c) 2026 Domenico Russo)
+   - Usage: Cleanroom MIT architecture implementation of `AutoFocus`, `VolumetricReader`, and `DepthPool` in `atlas_ink_3d/models/reader_v5_mit.py`. **Zero CC-BY-NC Reader V5 weights are downloaded, loaded, distilled from, or redistributed** — `atlas_reader_v5_mit_v2.pth` was trained 100% from scratch strictly on AtlasInk3D's audited compliant 21-layer training corpus as explicitly permitted by the author ("The network itself is free to use there: retrain it from scratch on labels that are allowed. Code MIT.").
+
+5. **Non-Crossing WLS Dense Foliation Inspiration (`atlas_ink_3d/dense_foliation.py`)**
+   - Source: `yupengtang/vesuvius-3d-ink` — MIT License (Copyright (c) 2026 Yupeng Tang)
+   - Usage: Inspired the non-crossing conjugate-gradient WLS dense foliation branch in `atlas_ink_3d/dense_foliation.py`, which AtlasInk3D v2 extends with `WSM-v2 + AtlasTopoNet` neural orientation tensor blending (`Q_neural`), surgical sheet-band snapping, directional reverse-depth gating (`rev_penalty=0.35`), 4-way fiber-preserving D2 TTA, and pure-physics centerline-to-recto depth alignment (`shift_w=-0.5`).
+
+6. **Upstream Open-Source Model Loader & Sheet-Peeling Utility Primitives**
    - Source: `greenbrettmichael/vesuvius-3d-ink` — MIT License (Copyright (c) 2026 Brett-Michael Green)
-   - Usage: Standalone MIT-licensed loader interfaces for `WindingSurfaceModelV2`, `hybrid_3d2d`, sparse HTTP Zarr caching, harmonic sheet bridging, and Voronoi trilinear splatting. **Zero private or non-cleared third-party checkpoints (such as `sf3` or `v2.8` fine-tuned reader weights) are imported, referenced, or distributed in `AtlasInk3D`.**
+   - Usage: Standalone MIT-licensed loader interfaces for `WindingSurfaceModelV2`, `hybrid_3d2d`, sparse HTTP Zarr caching, harmonic sheet bridging, and Voronoi trilinear splatting. **Zero private or non-cleared third-party checkpoints (such as `sf3`, `v2.8`, or CC-BY-NC `reader-v5` weights) are imported, referenced, or distributed in `AtlasInk3D`.**

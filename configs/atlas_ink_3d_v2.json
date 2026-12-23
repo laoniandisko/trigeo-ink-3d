@@ -1,0 +1,111 @@
+{
+  "name": "AtlasInk3D_v2_TriGeo_Vol3D_Final",
+  "hf_repo": "LeeXiangNO1/atlas-ink-3d",
+  "geometry_mode": "trigeo",
+  "trigeo_weights": {
+    "peel_6m": 0.45,
+    "dense_neural_s2": 0.30,
+    "dense_ctband_s3": 0.25
+  },
+  "dual_weights": {
+    "peel_6m": 0.50,
+    "dense_neural_s2": 0.50
+  },
+  "dense_neural_params": {
+    "step": 2,
+    "tile": 256,
+    "mix_neural": 0.20,
+    "d2_tta": true,
+    "shift_w": -0.5,
+    "rev_penalty": 0.35
+  },
+  "dense_ctband_params": {
+    "step": 3,
+    "tile": 256,
+    "mix_neural": 0.0,
+    "d2_tta": false,
+    "shift_w": 0.0,
+    "rev_penalty": 0.35
+  },
+  "wsm_v2_ckpt": "weights/wsm_v2/wsm_v2_ckpt_025000.pt",
+  "atlas_topo_ckpt": "weights/atlas_topo_net_v1.safetensors",
+  "vol3d_reader_ckpt": "weights/readers/atlas_reader_v5_mit_v2.pth",
+  "vol3d_peel_weight": 0.20,
+  "use_surgical_atn": true,
+  "fusion_mode": "power",
+  "power_p": 0.35,
+  "eps_floor": 0.01,
+  "slab_offsets": [-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5],
+  "outer_tap_amp": 0.40,
+  "far_tap_amp": 0.20,
+  "refiner_alpha": 0.0,
+  "readers": [
+    {
+      "name": "m6_raw",
+      "arch": "hybrid",
+      "path": "weights/readers/m6_raw.pth",
+      "pu_floor": 0.25,
+      "weight": 0.22
+    },
+    {
+      "name": "w2_m4pu_ep02",
+      "arch": "hybrid",
+      "path": "weights/readers/w2_m4pu_ep02.pth",
+      "pu_floor": 0.25,
+      "weight": 0.22
+    },
+    {
+      "name": "w2_arg_ep02",
+      "arch": "hybrid",
+      "path": "weights/readers/w2_arg_ep02.pth",
+      "pu_floor": 0.0,
+      "weight": 0.16
+    },
+    {
+      "name": "w2_rv3_ep08",
+      "arch": "hybrid",
+      "path": "weights/readers/w2_rv3_ep08.pth",
+      "pu_floor": 0.0,
+      "weight": 0.16
+    },
+    {
+      "name": "w2_v4pu_ep04",
+      "arch": "hybrid",
+      "path": "weights/readers/w2_v4pu_ep04.pth",
+      "pu_floor": 0.25,
+      "weight": 0.24
+    }
+  ],
+  "benchmark_eval_p0_v2": {
+    "trigeo_flagship": {
+      "leg_roc": 0.8826,
+      "leg_pr": 0.9030,
+      "lb_roc": 0.8402,
+      "lb_pr": 0.8370,
+      "lb_roc_d0": 0.8398,
+      "lb_bleed35": 0.837,
+      "blank_max": 0.323,
+      "blank_gt35_pct": 0.0
+    },
+    "dual_fast": {
+      "leg_roc": 0.8833,
+      "leg_pr": 0.9039,
+      "lb_roc": 0.8381,
+      "lb_pr": 0.8354,
+      "lb_roc_d0": 0.8379,
+      "lb_bleed35": 0.838,
+      "blank_max": 0.312,
+      "blank_gt35_pct": 0.0
+    },
+    "peel_6m_vol3d": {
+      "leg_roc": 0.8864,
+      "leg_pr": 0.9087,
+      "lb_roc": 0.8122,
+      "lb_pr": 0.8102,
+      "lb_roc_d0": 0.8113,
+      "lb_bleed35": 0.763,
+      "blank_max": 0.329,
+      "blank_gt35_pct": 0.0
+    }
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "scroll": "PHerc0211 (100% blind unseen holdout, 0 training pixels, ZERO mesh input)",
+  "segment_eval_mesh": "20261028201525-crop1711-lines123-v9",
+  "uv_roi": [
+    260,
+    620,
+    3900,
+    4260
+  ],
+  "zyx_bbox": [
+    [
+      7744,
+      8128
+    ],
+    [
+      3520,
+      3904
+    ],
+    [
+      2688,
+      3072
+    ]
+  ],
+  "valid_frac": 0.9129552469135802,
+  "oracle_eval_rule": "ref<0.35 vs ref>0.60",
+  "oracle_percentiles_valid": [
+    0.2588,
+    0.2863,
+    0.298,
+    0.3412,
+    0.4275,
+    0.6118,
+    0.7529,
+    0.8118,
+    0.9176
+  ],
+  "v1_vs_2d_oracle": {
+    "roc": 0.9965376788261263,
+    "pr": 0.996820611513379,
+    "pearson_r": 0.8939113408750535,
+    "spearman_rho": 0.8543549503284018
+  },
+  "v2_vs_2d_oracle": {
+    "roc": 0.9973396368388994,
+    "pr": 0.997338429979376,
+    "pearson_r": 0.9013102074978869,
+    "spearman_rho": 0.8670295822926476
+  }
+}
