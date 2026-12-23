@@ -6,6 +6,8 @@
 
 **Submission for the Vesuvius Challenge $150,000 3D Ink Detection Prize & December 2026 Monthly Progress Prizes**
 
+> **Naming Disambiguation:** `AtlasInk3D` is an independent open-source project and is **not affiliated with (and does not use)** Qual's Vesuvius `atlas` / `atlas-mini` models or dataset.
+
 `AtlasInk3D v2` is a **100% standalone MIT**, **pure-local (`256³` = `2.21–2.40 mm <= 2.50 mm`)**, **zero-mesh** 3D ink detection system operating directly on raw synchrotron X-ray CT subvolumes (`8.64–9.362 µm`, `111–116 keV`). It requires **zero external meshes**, **zero precomputed segmentations**, **zero scroll-specific tuning**, and **zero private or CC-BY-NC third-party checkpoints**.
 
 ### What's New in `AtlasInk3D v2` (December 23, 2026)
