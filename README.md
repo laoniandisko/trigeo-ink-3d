@@ -1,16 +1,16 @@
-# AtlasInk3D v2 — Pure-Local Zero-Mesh Tri-Geometry + 3D Auto-Focus Ink Detection
+# TriGeoInk3D v2 — Pure-Local Zero-Mesh Tri-Geometry + 3D Auto-Focus Ink Detection
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Prize Compliance: 100%](https://img.shields.io/badge/3D%20Ink%20Prize-100%25%20Compliant-brightgreen.svg)](TRAINING_DATA_PROVENANCE.md)
-[![Weights: HuggingFace](https://img.shields.io/badge/HuggingFace-LeeXiangNO1%2Fatlas--ink--3d-yellow.svg)](https://huggingface.co/LeeXiangNO1/atlas-ink-3d)
+[![Weights: HuggingFace](https://img.shields.io/badge/HuggingFace-LeeXiangNO1%2Ftrigeo--ink--3d-yellow.svg)](https://huggingface.co/LeeXiangNO1/trigeo-ink-3d)
 
 **Submission for the Vesuvius Challenge $150,000 3D Ink Detection Prize & December 2026 Monthly Progress Prizes**
 
-> **Naming Disambiguation:** `AtlasInk3D` is an independent open-source project and is **not affiliated with (and does not use)** Qual's Vesuvius `atlas` / `atlas-mini` models or dataset.
+> **Naming Note:** Formerly briefly titled `AtlasInk3D`; renamed to **`TriGeoInk3D`** (`trigeo-ink-3d`) so there is zero confusion with Qual's unrelated Vesuvius `atlas` / `atlas-mini` models and dataset.
 
-`AtlasInk3D v2` is a **100% standalone MIT**, **pure-local (`256³` = `2.21–2.40 mm <= 2.50 mm`)**, **zero-mesh** 3D ink detection system operating directly on raw synchrotron X-ray CT subvolumes (`8.64–9.362 µm`, `111–116 keV`). It requires **zero external meshes**, **zero precomputed segmentations**, **zero scroll-specific tuning**, and **zero private or CC-BY-NC third-party checkpoints**.
+`TriGeoInk3D v2` is a **100% standalone MIT**, **pure-local (`256³` = `2.21–2.40 mm <= 2.50 mm`)**, **zero-mesh** 3D ink detection system operating directly on raw synchrotron X-ray CT subvolumes (`8.64–9.362 µm`, `111–116 keV`). It requires **zero external meshes**, **zero precomputed segmentations**, **zero scroll-specific tuning**, and **zero private or CC-BY-NC third-party checkpoints**.
 
-### What's New in `AtlasInk3D v2` (December 23, 2026)
+### What's New in `TriGeoInk3D v2` (December 23, 2026)
 1. **Cleanroom MIT 21-Layer 3D Auto-Focus Volumetric Reader (`AtlasReaderV5-MIT v2`)**:
    - Retrained **100% from scratch** on our 533 audited compliant 21-layer shards using Domenico Russo's MIT `VolumetricReader + AutoFocus(16) + DepthPool` architecture (`DomRusso2/reader-v5`, zero CC-BY-NC weights!) via a 2-stage + 5-MIT-teacher curriculum with compressed-papyrus depth-squeeze augmentation.
    - Beats stock `v2.8` **even as a single standalone from-scratch 3D model** (`0.7672 ROC / 0.7443 PR` vs `0.7431 / 0.7280`), and strictly improves our peeled manifold across **every** metric (`Legacy 0.8843 -> 0.8864 / 0.9087`, `Lockbox 12 0.8074 -> 0.8122`, `d0 +0.60%`, lower `bleed35`, `0.0000%` blank FP).
@@ -28,22 +28,22 @@
 
 ## 1. Headline Zero-Shot Head-to-Head Benchmark (`eval_p0`, 20 Held-Out Crops)
 
-Evaluated strictly zero-shot on **20 leak-free crops** spanning **4 unseen scrolls** (`PHerc1447` GP `116 keV` Legacy + 12 disjoint Blind Lockbox crops, `PHerc0814` `113 keV`, `PHerc0139/w044`, `PHerc0009B` `116 keV`, and `PHerc0800_blank` unwritten FP control). Every number for `AtlasInk3D v2` is **live zero-cache verified** directly through standalone `predict_volume.py` (`compliance/v2_live_standalone_20crop_report.json`):
+Evaluated strictly zero-shot on **20 leak-free crops** spanning **4 unseen scrolls** (`PHerc1447` GP `116 keV` Legacy + 12 disjoint Blind Lockbox crops, `PHerc0814` `113 keV`, `PHerc0139/w044`, `PHerc0009B` `116 keV`, and `PHerc0800_blank` unwritten FP control). Every number for `TriGeoInk3D v2` is **live zero-cache verified** directly through standalone `predict_volume.py` (`compliance/v2_live_standalone_20crop_report.json`):
 
 | Method | Private / CC-BY-NC Weights? | Legacy 7-Seg (ROC / PR) | Blind Lockbox 12 (ROC / PR) | Exact `d0` (ROC / PR) | `bleed35` ↓ | `PHerc0800_blank` (max / `>0.35%`) ↓ |
 |---|:---:|---:|---:|---:|---:|---:|
 | `v2.8` Stock Reference (`verso_flip=True`) | Yes (private `sf3`, `v7` readers) | `0.8753 / 0.8977` | `0.7431 / 0.7280` | `0.7412 / 0.7273` | `0.788` | `0.256 / 0.0000%` |
 | `v2.8` Fixed Upper Bound (`S0_NoVersoFlip`) | Yes (private `sf3`, `v7` readers) | `0.8753 / 0.8977` | `0.7855 / 0.7814` | `0.7830 / 0.7800` | `0.788` | `0.256 / 0.0000%` |
 | `yupengtang/vesuvius-3d-ink` *(head-to-head exact algo)* | No (MIT `argus-v3`) | `0.8531 / 0.8824` | `0.7965 / 0.8004` | `0.7954 / 0.7984` | `0.938` | `0.948 / 12.4685%` |
-| `AtlasInk3D v1` *(5-Lineage MIT Peel Only, Live CLI)* | **No (100% MIT)** | `0.8840 / 0.9060` | `0.8049 / 0.7988` | `0.8037 / 0.7987` | `0.769` | `0.259 / 0.0000%` |
-| `AtlasInk3D v2 --mode peel` *(6-Model + Vol3D-MIT)* | **No (100% MIT)** | **`0.8864 / 0.9087`** | `0.8122 / 0.8102` | `0.8113 / 0.8098` | **`0.763`** | `0.329 / 0.0000%` |
-| `AtlasInk3D v2 --mode dual` *(2-Branch + Vol3D-MIT)* | **No (100% MIT)** | `0.8833 / 0.9039` | `0.8381 / 0.8354` | `0.8379 / 0.8351` | `0.838` | `0.312 / 0.0000%` |
-| **`AtlasInk3D v2 --mode trigeo` (Flagship Live CLI)** | **No (100% MIT)** | **`0.8824 / 0.9029`** | **`0.8402 / 0.8349`** | **`0.8398 / 0.8349`** | `0.837` | **`0.321 / 0.0000%`** |
+| `TriGeoInk3D v1` *(5-Lineage MIT Peel Only, Live CLI)* | **No (100% MIT)** | `0.8840 / 0.9060` | `0.8049 / 0.7988` | `0.8037 / 0.7987` | `0.769` | `0.259 / 0.0000%` |
+| `TriGeoInk3D v2 --mode peel` *(6-Model + Vol3D-MIT)* | **No (100% MIT)** | **`0.8864 / 0.9087`** | `0.8122 / 0.8102` | `0.8113 / 0.8098` | **`0.763`** | `0.329 / 0.0000%` |
+| `TriGeoInk3D v2 --mode dual` *(2-Branch + Vol3D-MIT)* | **No (100% MIT)** | `0.8833 / 0.9039` | `0.8381 / 0.8354` | `0.8379 / 0.8351` | `0.838` | `0.312 / 0.0000%` |
+| **`TriGeoInk3D v2 --mode trigeo` (Flagship Live CLI)** | **No (100% MIT)** | **`0.8824 / 0.9029`** | **`0.8402 / 0.8349`** | **`0.8398 / 0.8349`** | `0.837` | **`0.321 / 0.0000%`** |
 | **Gain vs. Stock `v2.8`** | **Cleanroom Zero-`sf3`** | **`+0.71% / +0.52%`** | **`+9.71% / +10.69%`** | **`+9.86% / +10.76%`** | — | **Strict `0.0000%` FP** |
 | **Gain vs. `yupengtang/vesuvius-3d-ink`** | **Cleanroom MIT** | **`+2.93% / +2.05%`** | **`+4.37% / +3.45%`** | **`+4.44% / +3.65%`** | **`-0.101`** | **`-12.47%` Blank FP** |
-| **Gain vs. `AtlasInk3D v1`** | **Cleanroom MIT** | `-0.16% / -0.31%` | **`+3.53% / +3.61%`** | **`+3.61% / +3.62%`** | — | **Strict `0.0000%` FP** |
+| **Gain vs. `TriGeoInk3D v1`** | **Cleanroom MIT** | `-0.16% / -0.31%` | **`+3.53% / +3.61%`** | **`+3.61% / +3.62%`** | — | **Strict `0.0000%` FP** |
 
-### Per-Crop Live Zero-Cache Breakdown (`AtlasInk3D v2 --mode trigeo`, 19 Human-GT Crops + 1 Blank Control)
+### Per-Crop Live Zero-Cache Breakdown (`TriGeoInk3D v2 --mode trigeo`, 19 Human-GT Crops + 1 Blank Control)
 
 | Crop ID | Split | Scroll | `v1` ROC | **`v2` ROC (`±1`)** | Delta | `v2` PR (`±1`) | `v2` `d0` ROC | Coverage |
 |---|---|---|---:|---:|---:|---:|---:|---:|
@@ -76,18 +76,18 @@ Evaluated strictly zero-shot on **20 leak-free crops** spanning **4 unseen scrol
 
 ### Blind Unseen Scroll `PHerc0211` Greek Letters (0 Training Pixels, ZERO Mesh Input!)
 Evaluated strictly blind on `PHerc0211` (`20250821151803-9.362um-1.2m-113keV-masked.zarr`, safe lower-2/3 `z=[7744, 8128)`, `y=[3520, 3904)`, `x=[2688, 3072)`). Evaluated by projecting the 3D zero-mesh output onto the unseen hand-segmented mesh `20261028201525-crop1711-lines123-v9` (`valid = 91.3%`) against its 2D mesh `reader-v4` oracle (`compliance/pherc0211_blind_showcase_stats.json`):
-- **`AtlasInk3D v1` (Zero-Mesh 3D):** `ROC = 0.9965 | PR = 0.9968 | Pearson r = 0.8939 | Spearman ρ = 0.8544`
-- **`AtlasInk3D v2` (Zero-Mesh 3D Tri-Geo + Vol3D):** **`ROC = 0.9973 | PR = 0.9973 | Pearson r = 0.9013 | Spearman ρ = 0.8670`** (crisper Greek-letter crossbars & lower background noise than even the hand-segmented 2D mesh oracle!)
+- **`TriGeoInk3D v1` (Zero-Mesh 3D):** `ROC = 0.9965 | PR = 0.9968 | Pearson r = 0.8939 | Spearman ρ = 0.8544`
+- **`TriGeoInk3D v2` (Zero-Mesh 3D Tri-Geo + Vol3D):** **`ROC = 0.9973 | PR = 0.9973 | Pearson r = 0.9013 | Spearman ρ = 0.8670`** (crisper Greek-letter crossbars & lower background noise than even the hand-segmented 2D mesh oracle!)
 
 ![Blind Unseen Scroll PHerc0211 Greek Letters v2](assets/pherc0211_blind_greek_letters_v2.png)
 
 ### Downloadable VC3D-Ready OME-NGFF v0.4 `uint8` 3D Ink Volumes (Safe Lower-2/3 Only)
 Unzip and load directly as a 3D ink overlay in **Volume Cartographer (`VC3D`)** or `napari`:
-- **[`PHerc0211_lower23_20261028201525_v2.zarr.zip`](https://huggingface.co/LeeXiangNO1/atlas-ink-3d/resolve/main/vc3d_zarrs/PHerc0211_lower23_20261028201525_v2.zarr.zip)** (`27.6 MB`, `384³`, `9.362 µm`, blind unseen `PHerc0211` Greek letters, `z=[7744, 8128)`, `max=0.902`)
-- **[`PHerc1447_lower23_w058_v2.zarr.zip`](https://huggingface.co/LeeXiangNO1/atlas-ink-3d/resolve/main/vc3d_zarrs/PHerc1447_lower23_w058_v2.zarr.zip)** (`25.9 MB`, `384³`, `8.640 µm`, safe lower-2/3 `PHerc1447` `w058` Greek letters, `z=[13411, 13795)`, `max=0.895`)
+- **[`PHerc0211_lower23_20261028201525_v2.zarr.zip`](https://huggingface.co/LeeXiangNO1/trigeo-ink-3d/resolve/main/vc3d_zarrs/PHerc0211_lower23_20261028201525_v2.zarr.zip)** (`27.6 MB`, `384³`, `9.362 µm`, blind unseen `PHerc0211` Greek letters, `z=[7744, 8128)`, `max=0.902`)
+- **[`PHerc1447_lower23_w058_v2.zarr.zip`](https://huggingface.co/LeeXiangNO1/trigeo-ink-3d/resolve/main/vc3d_zarrs/PHerc1447_lower23_w058_v2.zarr.zip)** (`25.9 MB`, `384³`, `8.640 µm`, safe lower-2/3 `PHerc1447` `w058` Greek letters, `z=[13411, 13795)`, `max=0.895`)
 
-### `AtlasInk3D v1` vs. `AtlasInk3D v2` on Hardest Blind Lockbox 12 Crops (`PHerc1447` & `PHerc0009B`)
-![AtlasInk3D v1 vs v2 Lockbox Proof Board](assets/v2_lockbox_comparison_board.png)
+### `TriGeoInk3D v1` vs. `TriGeoInk3D v2` on Hardest Blind Lockbox 12 Crops (`PHerc1447` & `PHerc0009B`)
+![TriGeoInk3D v1 vs v2 Lockbox Proof Board](assets/v2_lockbox_comparison_board.png)
 
 ### Held-Out Ground Truth & `PHerc0800` Blank Scroll Zero-FP Control
 ![Held-Out GT and Blank Proof Board](assets/heldout_gt_and_blank_proof_board.png)
@@ -101,8 +101,8 @@ Unzip and load directly as a 3D ink overlay in **Volume Cartographer (`VC3D`)** 
 
 ### Install (Standalone MIT — Zero External Repo Clones Required)
 ```bash
-git clone https://github.com/laoniandisko/atlas-ink-3d.git
-cd atlas-ink-3d
+git clone https://github.com/laoniandisko/trigeo-ink-3d.git
+cd trigeo-ink-3d
 pip install -r requirements.txt
 ```
 
@@ -112,12 +112,12 @@ pytest -v tests/test_compliance_and_locality.py
 ```
 
 ### Predict a 3D OME-NGFF v0.4 `uint8` Zarr Volume (`<= 2.50 mm` Pure-Local)
-All MIT weights auto-download from [`LeeXiangNO1/atlas-ink-3d`](https://huggingface.co/LeeXiangNO1/atlas-ink-3d) and [`scrollprize/winding_surface_model_v2`](https://huggingface.co/scrollprize/winding_surface_model_v2) on first run:
+All MIT weights auto-download from [`LeeXiangNO1/trigeo-ink-3d`](https://huggingface.co/LeeXiangNO1/trigeo-ink-3d) and [`scrollprize/winding_surface_model_v2`](https://huggingface.co/scrollprize/winding_surface_model_v2) on first run:
 ```bash
 python predict_volume.py \
   --input-zarr https://vesuvius-challenge-open-data.s3.us-east-1.amazonaws.com/PHerc1447/volumes/20250521151220-8.640um-1.2m-116keV-masked.zarr \
   --umbilicus data/umbilicus/PHerc1447_umbilicus.json \
-  --config configs/atlas_ink_3d_v2.json \
+  --config configs/trigeo_ink_3d_v2.json \
   --mode trigeo \
   --z-range 11008 11520 --y-range 3584 4096 --x-range 3328 3840 \
   --overlap 0.5 --voxel-um 8.640 \
@@ -126,9 +126,9 @@ python predict_volume.py \
 
 ### Docker
 ```bash
-docker build -t atlas-ink-3d .
-docker run --gpus all -v $(pwd)/outputs:/app/outputs atlas-ink-3d \
-  --input-zarr <ZARR_URL_OR_PATH> --config /app/configs/atlas_ink_3d_v2.json --mode trigeo \
+docker build -t trigeo-ink-3d .
+docker run --gpus all -v $(pwd)/outputs:/app/outputs trigeo-ink-3d \
+  --input-zarr <ZARR_URL_OR_PATH> --config /app/configs/trigeo_ink_3d_v2.json --mode trigeo \
   --z-range 11008 11520 --y-range 3584 4096 --x-range 3328 3840 \
   --output-zarr /app/outputs/ink_3d_v2.zarr
 ```

@@ -1,5 +1,6 @@
 {
-  "name": "AtlasInk3D_v1_Final",
+  "name": "TriGeoInk3D_v1_PeelOnly",
+  "hf_repo": "LeeXiangNO1/trigeo-ink-3d",
   "wsm_v2_ckpt": "weights/wsm_v2_ckpt_025000.pt",
   "atlas_topo_ckpt": "weights/atlas_topo_net_v1.safetensors",
   "use_surgical_atn": true,

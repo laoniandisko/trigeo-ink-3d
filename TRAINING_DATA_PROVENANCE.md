@@ -1,4 +1,4 @@
-# AtlasInk3D — Complete Training Data Provenance & 3D Ink Detection Prize Compliance Audit
+# TriGeoInk3D — Complete Training Data Provenance & 3D Ink Detection Prize Compliance Audit
 
 **Target Competition:** Vesuvius Challenge $150,000 3D Ink Detection Prize (Deadline: January 10, 2027, 11:59pm PT)  
 **License:** MIT  
@@ -8,7 +8,7 @@
 
 ## 1. Strict Rule Compliance Summary
 
-| Rule Requirement | AtlasInk3D Implementation & Verification |
+| Rule Requirement | TriGeoInk3D Implementation & Verification |
 |---|---|
 | **Pure local function `<= 2.50 mm`** | Single-crop inference strictly operates on `256³` cubes (`2.21 mm` at `8.64 µm`; `2.40 mm` at `9.362 µm` — strictly `<= 2.50 mm` on all 13 GP scrolls). All three geometry branches (`peel_6m`, `dense_neural_s2`, `dense_ctband_s3`) execute strictly inside the isolated `256³` input crop. Verified by exterior-mutation invariance test (`u8_diff = 0`) and automated `pytest`. |
 | **Zero external meshes / precomputed segmentations** | Stage 1 builds both sub-voxel peeled sheets (`WSM-v2 + AtlasTopoNet v1.0`) and non-crossing WLS dense foliations purely inside each `256³` crop. No global `.tifxyz` or `.obj` meshes are ever read at inference. |
@@ -16,7 +16,7 @@
 | **Exception 2 (Overlapping tile blending)** | Standard 50% overlapping 3D cosine Hann window blending across `256³` tiles. |
 | **Zero training in reserved top-1/3 Z of 13 GP scrolls** | Hard-enforced by `compliance/firewall.py` (`>= 256` voxel safety margin below `floor(2*Z/3)` on all 13 GP volumes in `compliance/gp_volumes.json`). Actual margin used in lower-2/3 hard-negative harvesting is `>= 1,698` voxels. |
 | **Zero secondary scans of GP scrolls** | No secondary/high-res scan of any GP scroll (e.g., `PHerc1203 2.403 µm`) is ever accessed. |
-| **Identical weights across all scrolls** | One fixed 6-model multi-family ensemble (`configs/atlas_ink_3d_v2.json`: 5 Planar 2.5D lineages + 1 from-scratch 3D Volumetric Auto-Focus reader) used identically across all scrolls, energies (`111–116 keV`), and resolutions (`8.64–9.362 µm`). |
+| **Identical weights across all scrolls** | One fixed 6-model multi-family ensemble (`configs/trigeo_ink_3d_v2.json`: 5 Planar 2.5D lineages + 1 from-scratch 3D Volumetric Auto-Focus reader) used identically across all scrolls, energies (`111–116 keV`), and resolutions (`8.64–9.362 µm`). |
 | **Zero private or CC-BY-NC third-party weights** | Every foundation checkpoint is an officially cleared MIT/Vesuvius public release (`WSM-v2`, `AtlasTopoNet v1.0`, `Rectina M6/M4`, `argus-v3`, `reader-v3`, `reader-v4`). `AtlasReaderV5-MIT v2` uses Domenico Russo's MIT network architecture (`DomRusso2/reader-v5`) trained **100% from scratch** on our 533 compliant 21-layer shards — **zero CC-BY-NC `reader-v5` weights, `sf3`, or `v2.8` fine-tuned checkpoints are ever downloaded, loaded, distilled from, or shipped.** |
 
 ---
@@ -84,7 +84,7 @@ Full per-sample coordinate log: [`compliance/training_regions.csv`](compliance/t
     - `PHerc0800` (reserved `z >= 16198`): https://vesuvius-challenge-open-data.s3.us-east-1.amazonaws.com/PHerc0800/volumes/20250521135224-8.640um-1.2m-116keV-masked.zarr
 
 ### Cleared Upstream Foundation Models & Released Weights (100% MIT)
-- **AtlasInk3D v1 & v2 Shipped Weights Bundle (MIT):** https://huggingface.co/LeeXiangNO1/atlas-ink-3d
+- **TriGeoInk3D v1 & v2 Shipped Weights Bundle (MIT):** https://huggingface.co/LeeXiangNO1/trigeo-ink-3d
 - **Winding Surface Model v2 (`WSM-v2`):** https://huggingface.co/scrollprize/winding_surface_model_v2
 - **DINOvol Backbone (`AtlasTopoNet v1.0` base):** https://huggingface.co/scrollprize/g256_compassrope_qknorm_step_781000
 - **AtlasTopoNet v1.0 (MIT):** https://huggingface.co/LeeXiangNO1/atlas-topo-net (code: https://github.com/laoniandisko/atlas-topo-net)

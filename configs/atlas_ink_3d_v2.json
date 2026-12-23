@@ -1,6 +1,6 @@
 {
-  "name": "AtlasInk3D_v2_TriGeo_Vol3D_Final",
-  "hf_repo": "LeeXiangNO1/atlas-ink-3d",
+  "name": "TriGeoInk3D_v2_Vol3D_Final",
+  "hf_repo": "LeeXiangNO1/trigeo-ink-3d",
   "geometry_mode": "trigeo",
   "trigeo_weights": {
     "peel_6m": 0.45,

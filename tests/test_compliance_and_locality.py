@@ -1,4 +1,4 @@
-"""Automated Compliance, Locality (<=2.50mm), and Zero-Leak Audit Suite for AtlasInk3D."""
+"""Automated Compliance, Locality (<=2.50mm), and Zero-Leak Audit Suite for TriGeoInk3D."""
 from __future__ import annotations
 
 import ast
@@ -111,11 +111,13 @@ def test_v2_config_and_vol3d_mit_architecture():
     import torch
     from atlas_ink_3d.models.reader_v5_mit import AtlasReaderV5MIT, LAYERS
 
-    v2_cfg = json.loads((ROOT / "configs/atlas_ink_3d_v2.json").read_text(encoding="utf-8"))
-    assert v2_cfg["geometry_mode"] == "trigeo"
-    assert abs(sum(v2_cfg["trigeo_weights"].values()) - 1.0) < 1e-6
-    assert abs(sum(v2_cfg["dual_weights"].values()) - 1.0) < 1e-6
-    assert v2_cfg["vol3d_reader_ckpt"].endswith("atlas_reader_v5_mit_v2.pth")
+    for cfg_name in ("configs/trigeo_ink_3d_v2.json", "configs/atlas_ink_3d_v2.json"):
+        v2_cfg = json.loads((ROOT / cfg_name).read_text(encoding="utf-8"))
+        assert v2_cfg["hf_repo"] == "LeeXiangNO1/trigeo-ink-3d"
+        assert v2_cfg["geometry_mode"] == "trigeo"
+        assert abs(sum(v2_cfg["trigeo_weights"].values()) - 1.0) < 1e-6
+        assert abs(sum(v2_cfg["dual_weights"].values()) - 1.0) < 1e-6
+        assert v2_cfg["vol3d_reader_ckpt"].endswith("atlas_reader_v5_mit_v2.pth")
     m = AtlasReaderV5MIT(widths=(8, 16, 32, 64, 96, 128), w_plain=0.45).eval()
     with torch.no_grad():
         lg, dz, pol = m(torch.zeros((1, 1, LAYERS, 32, 32)))

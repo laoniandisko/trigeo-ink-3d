@@ -1,4 +1,4 @@
-"""AtlasInk3D v2 Production CLI: Pure-Local (<=2.50mm) Zero-Mesh Tri-Geometry + 3D Auto-Focus Ink Predictor.
+"""TriGeoInk3D v2 Production CLI: Pure-Local (<=2.50mm) Zero-Mesh Tri-Geometry + 3D Auto-Focus Ink Predictor.
 
 100% Compliant with the Vesuvius Challenge $150,000 3D Ink Detection Prize:
   - Pure local function on 256^3 crops (2.21 mm at 8.64 um, 2.40 mm at 9.36 um — strictly <= 2.50 mm).
@@ -18,7 +18,7 @@ Example:
   python predict_volume.py \
     --input-zarr https://vesuvius-challenge-open-data.s3.us-east-1.amazonaws.com/PHerc1447/volumes/20250521151220-8.640um-1.2m-116keV-masked.zarr \
     --umbilicus data/umbilicus/PHerc1447.json \
-    --config configs/atlas_ink_3d_v2.json \
+    --config configs/trigeo_ink_3d_v2.json \
     --z-range 11264 11776 --y-range 3584 4096 --x-range 3584 4096 \
     --output-zarr outputs/PHerc1447_v2_ink.zarr
 """
@@ -112,13 +112,13 @@ def _resolve_weight_path(rel_or_abs: str | Path, hf_repo: str) -> Path:
     return p
 
 
-class AtlasInk3DPredictor:
+class TriGeoInk3DPredictor:
     """Self-contained pure-local 256^3 (<= 2.50 mm) Tri-Geometry + 3D Auto-Focus ink predictor."""
 
     def __init__(self, cfg: dict[str, Any], device: torch.device, mode_override: str | None = None) -> None:
         self.cfg = cfg
         self.device = device
-        self.hf_repo = str(cfg.get("hf_repo", "LeeXiangNO1/atlas-ink-3d"))
+        self.hf_repo = str(cfg.get("hf_repo", "LeeXiangNO1/trigeo-ink-3d"))
         self.geometry_mode = str(mode_override or cfg.get("geometry_mode", "peel")).lower()
         assert self.geometry_mode in ("peel", "dual", "trigeo"), f"Unknown geometry mode: {self.geometry_mode}"
 
@@ -315,6 +315,10 @@ class AtlasInk3DPredictor:
         return p_3d.clamp(0.0, 1.0).cpu().numpy()
 
 
+# Backward-compatible class alias
+AtlasInk3DPredictor = TriGeoInk3DPredictor
+
+
 def write_ome_ngff_zarr_v2(out_path: Path, vol_u8: np.ndarray, voxel_size_um: float = 9.0) -> None:
     """Write judge-ready OME-NGFF v0.4 uint8 Zarr v2 (`0` full-res + `1` 2x overview)."""
     out_path.parent.mkdir(parents=True, exist_ok=True)
@@ -334,7 +338,7 @@ def write_ome_ngff_zarr_v2(out_path: Path, vol_u8: np.ndarray, voxel_size_um: fl
 
     root.attrs["multiscales"] = [{
         "version": "0.4",
-        "name": "atlas_ink_3d_v2",
+        "name": "trigeo_ink_3d_v2",
         "axes": [
             {"name": "z", "type": "space", "unit": "micrometer"},
             {"name": "y", "type": "space", "unit": "micrometer"},
@@ -345,10 +349,10 @@ def write_ome_ngff_zarr_v2(out_path: Path, vol_u8: np.ndarray, voxel_size_um: fl
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="AtlasInk3D v2 Pure-Local (<=2.50mm) Zero-Mesh 3D Ink Predictor")
+    ap = argparse.ArgumentParser(description="TriGeoInk3D v2 Pure-Local (<=2.50mm) Zero-Mesh 3D Ink Predictor")
     ap.add_argument("--input-zarr", type=str, required=True)
     ap.add_argument("--output-zarr", type=Path, required=True)
-    ap.add_argument("--config", type=Path, default=ROOT / "configs/atlas_ink_3d_v2.json")
+    ap.add_argument("--config", type=Path, default=ROOT / "configs/trigeo_ink_3d_v2.json")
     ap.add_argument("--mode", type=str, default=None, choices=["peel", "dual", "trigeo"], help="Override geometry mode")
     ap.add_argument("--umbilicus", type=Path, default=None, help="Optional Exception 1 scroll umbilicus JSON")
     ap.add_argument("--z-range", type=int, nargs=2, required=True)
@@ -364,7 +368,7 @@ def main() -> None:
     device = torch.device("cuda:0" if torch.cuda.is_available() else "cpu")
     cfg = json.loads(args.config.read_text(encoding="utf-8"))
     umb = load_umbilicus_json(args.umbilicus)
-    predictor = AtlasInk3DPredictor(cfg, device=device, mode_override=args.mode)
+    predictor = TriGeoInk3DPredictor(cfg, device=device, mode_override=args.mode)
 
     if args.input_zarr.startswith(("http://", "https://")):
         store = SparseCachedHTTPStore(args.input_zarr, cache_dir=args.cache_dir)
@@ -378,7 +382,7 @@ def main() -> None:
     y0, y1 = args.y_range
     x0, x1 = args.x_range
     D, H, W = z1 - z0, y1 - y0, x1 - x0
-    print(f"[AtlasInk3D v2 | mode={predictor.geometry_mode}] Predicting ROI z=[{z0},{z1}) y=[{y0},{y1}) x=[{x0},{x1}) ({D}x{H}x{W}) on {device}", flush=True)
+    print(f"[TriGeoInk3D v2 | mode={predictor.geometry_mode}] Predicting ROI z=[{z0},{z1}) y=[{y0},{y1}) x=[{x0},{x1}) ({D}x{H}x{W}) on {device}", flush=True)
 
     roi_ct = np.asarray(arr[z0:z1, y0:y1, x0:x1], dtype=np.float32)
     stride = max(32, int(round(SIDE * (1.0 - float(args.overlap)))))
@@ -411,7 +415,7 @@ def main() -> None:
     prob_roi = np.clip(acc / np.maximum(wsum, 1e-6), 0.0, 1.0)
     vol_u8 = np.rint(prob_roi * 255.0).astype(np.uint8)
     write_ome_ngff_zarr_v2(args.output_zarr, vol_u8, voxel_size_um=args.voxel_um)
-    print(f"[AtlasInk3D v2] Saved OME-NGFF Zarr v2 -> {args.output_zarr} (max={prob_roi.max():.3f}, >0.35={(prob_roi>0.35).mean()*100:.3f}%) in {time.time()-t0:.1f}s", flush=True)
+    print(f"[TriGeoInk3D v2] Saved OME-NGFF Zarr v2 -> {args.output_zarr} (max={prob_roi.max():.3f}, >0.35={(prob_roi>0.35).mean()*100:.3f}%) in {time.time()-t0:.1f}s", flush=True)
 
 
 if __name__ == "__main__":
