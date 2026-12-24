@@ -1,0 +1,23 @@
+{
+  "scroll": "PHerc0846B",
+  "training_pixels_from_scroll": 0,
+  "license": "MIT",
+  "mode": "TriGeoInk3D v3 pure-local 256^3 zero-mesh (stride 192, auto_orient_polarity=true)",
+  "reference_labels": "HerculeX_marks_export_0846B (human reference GT)",
+  "sheets": {
+    "PHerc0846B_partial_014": {
+      "diplomatic_reference": "ΙΔΙΑ",
+      "roc_auc": 0.7597,
+      "pr_auc": 0.3347,
+      "evaluated_pixels": 244000,
+      "ink_pixels": 31350
+    },
+    "PHerc0846B_partial_019": {
+      "diplomatic_reference": "ΙΔ[Ω/Υ?]Ν Φ",
+      "roc_auc": 0.6961,
+      "pr_auc": 0.2325,
+      "evaluated_pixels": 361200,
+      "ink_pixels": 29189
+    }
+  }
+}

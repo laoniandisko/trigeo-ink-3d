@@ -11,15 +11,36 @@
 
 ---
 
-## Visual Proof — 100% Zero-Leak `PHerc0841` (`villa#2877`, 0 `PHerc0841` Training Pixels, ZERO Mesh Input!)
+## Visual Proof — 6-Scroll Zero-Shot 3D Ink Master Gallery & Animated Documentary Short Film
 
-Two co-registered adjacent papyrus wraps in `PHerc0841` separated by a median **3D distance of `12.0` voxels = `0.112 mm` (IQR `0.092–0.137 mm`)** — `w00` (`at_point = 0.9217`, `mean3 = 0.9226`) and adjacent wrap `144552896` (`at_point = 0.8666`, `mean3 = 0.8700`, `band_max = 0.8763`) — share the same official `villa#2877` crop evaluation footprint yet recover **completely distinct, non-bleeding ancient Greek letters** purely from isolated `256³` CT cubes:
+`TriGeoInk3D v3` recovers carbon ink across **6 unseen Herculaneum scrolls** (`113 keV` & `116 keV`, cylindrical wraps + compressed folded sheets + blind Grand Prize lockbox + blank negative control) purely from isolated `256³` CT cubes with **zero external meshes**:
 
-![PHerc0841 w00 Zero-Leak Museum Papyrus Plate](assets/PHerc0841_w00_v3_papyrus_plate.png)
+![TriGeoInk3D v3 6-Scroll Zero-Shot 3D Ink Master Gallery](assets/TriGeoInk3D_v3_MultiScroll_Master_Gallery.png)
 
-![PHerc0841 Adjacent Wrap Zero-Bleed Museum Papyrus Plate](assets/PHerc0841_seg2_v3_papyrus_plate.png)
+> **Animated Documentary Short Film (46 s, 1280×720, 30 fps, H.264 + ambient cello score, `< 6 MB` Discord-ready):** [`assets/TriGeoInk3D_v3_Voices_Beneath_The_Ash.mp4`](assets/TriGeoInk3D_v3_Voices_Beneath_The_Ash.mp4) — *"Voices Beneath the Ash"*: an 18th-century copperplate-engraving historical dramatization of Herculaneum 79 AD dissolving into real zero-shot `TriGeoInk3D v3` 3D ink reveals across `PHerc0841` (3 wraps `0.112 mm` apart), `PHerc1447` (`116 keV` Blind Lockbox), `PHerc0009B`, `PHerc0814`, `PHerc0211` (`v2`, 3 literary lines), `PHerc0846B` (0-shot stress test), and `PHerc0800_blank` (`0.0000%` FP).
+>
+> **Dedicated `PHerc0841` Optical Flyover (`4.09 MB`):** [`assets/TriGeoInk3D_v3_PHerc0841_cinema_flyover.mp4`](assets/TriGeoInk3D_v3_PHerc0841_cinema_flyover.mp4).
 
-> **Cinema Flyover Video (Obsidian Dark-Studio, 1280×720, 30 fps, `4.09 MB`):** [`assets/TriGeoInk3D_v3_PHerc0841_cinema_flyover.mp4`](assets/TriGeoInk3D_v3_PHerc0841_cinema_flyover.mp4) — smooth Raw CT → Zero-Mesh 3D Charcoal Ink reveal and `3.1×` optical flyover with live physical scale bar.
+### Per-Scroll High-Resolution Archival Galleries (Zero Cherry-Picking)
+
+- **All 3 Adjacent Wraps of `PHerc0841` (`villa#2877`, 0 `PHerc0841` Training Pixels, `0.112 mm` Wrap Separation, Zero Bleed):**
+  - `w00` (`0.9226`), `144552896` (`0.8700`, median `12.0` vox = `0.112 mm` from `w00`), and `174252405` (`0.8423`):
+
+![PHerc0841 All 3 Adjacent Wraps Museum Plate](assets/PHerc0841_All3Segments_Museum_Plate.png)
+
+- **All 12 Blind Lockbox Crops on `PHerc1447` (`116 keV` Grand Prize Scroll, Safe Lower-2/3, 0 `PHerc1447` Training Pixels — Exhaustive 12/12, Zero Cherry-Picking):**
+  - Mean `ROC = 0.8432`, `PR = 0.8384` (`+10.01 / +11.04 pp` vs. stock `v2.8`, `+4.67 / +3.80 pp` vs. `yupengtang`), side-by-side with Official Human Ink Ground Truth (including transparent topological limitations such as `w058_lb04` where high pixel ROC does not guarantee closed letter topology):
+
+![PHerc1447 All 12 Blind Lockbox Crops Gallery](assets/PHerc1447_Blind12_Lockbox_Gallery.png)
+
+- **Multi-Scroll Cross-Domain Gallery (`PHerc1447`, `PHerc0814`, `PHerc0009B`, `PHerc0139_w044`) + Honest Blank Negative Control (`PHerc0800_blank`, `max = 0.2594`, `0.0000%` FP):**
+
+![Multi-Scroll Cross-Domain and Blank Negative Control Gallery](assets/MultiScroll_CrossDomain_and_Blank_Gallery.png)
+
+- **Zero-Shot Compressed-Scroll Stress Test on `PHerc0846B` (`0` Training Pixels, [`compliance/v3_pherc0846b_zeroshot.json`](compliance/v3_pherc0846b_zeroshot.json)):**
+  - `partial_014` (`ΙΔΙΑ` reference, `ROC = 0.7597`) and `partial_019` (`ΙΔ[Ω/Υ?]Ν Φ` reference, `ROC = 0.6961`):
+
+![PHerc0846B Zero-Shot Stress Test Museum Plate](assets/PHerc0846B_GreekWords_v3_Museum_Plate.png)
 
 ---
 
