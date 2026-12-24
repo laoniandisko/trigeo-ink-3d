@@ -1,0 +1,102 @@
+{
+  "name": "TriGeoInk3D_v3_DualPhysics_FiberPolarity_ZeroLeak_MIT",
+  "license": "MIT",
+  "hf_repo": "LeeXiangNO1/trigeo-ink-3d",
+  "ssr_ckpt": "weights/v3/ssr_r7_clean.pt",
+  "ssr_dog_alpha": 0.25,
+  "ssr_tile": 132,
+  "ssr_overlap": 8,
+  "auto_orient_polarity": true,
+  "ambig_cos_thresh": 0.28,
+  "umb_prior_beta": 3.5,
+  "wsm_v2_ckpt": "weights/wsm_v2/wsm_v2_ckpt_025000.pt",
+  "atlas_topo_ckpt": "weights/atlas_topo_net_v1.safetensors",
+  "dual_physics_ckpt": "weights/v3/dual_physics_reader_v5_mit_2ch.pth",
+  "open_reader_1ch_ckpt": "weights/v3/open_reader_v5_mit_1ch.pth",
+  "dual_physics_peel_weight": 0.16,
+  "peel_ssr_weight": 0.28,
+  "power_p": 0.35,
+  "eps_floor": 0.01,
+  "slab_offsets": [-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5],
+  "outer_tap_amp": 0.40,
+  "far_tap_amp": 0.20,
+  "trigeo_v3_weights": {
+    "peel_dp": 0.45,
+    "dense_neural_nat": 0.30,
+    "dense_neural_r7": 0.25
+  },
+  "native_readers": [
+    {
+      "name": "m6_raw",
+      "arch": "hybrid",
+      "path": "weights/readers/m6_raw.pth",
+      "pu_floor": 0.25,
+      "weight": 0.22
+    },
+    {
+      "name": "w2zl_m4pu_ep02",
+      "arch": "hybrid",
+      "path": "weights/v3/native/w2zl_m4pu_ep02.pth",
+      "pu_floor": 0.25,
+      "weight": 0.22
+    },
+    {
+      "name": "w2zl_v4pu_ep04",
+      "arch": "hybrid",
+      "path": "weights/v3/native/w2zl_v4pu_ep04.pth",
+      "pu_floor": 0.25,
+      "weight": 0.24
+    },
+    {
+      "name": "w2zl_rv3_ep08",
+      "arch": "hybrid",
+      "path": "weights/v3/native/w2zl_rv3_ep08.pth",
+      "pu_floor": 0.0,
+      "weight": 0.16
+    },
+    {
+      "name": "w2zl_arg_ep02",
+      "arch": "hybrid",
+      "path": "weights/v3/native/w2zl_arg_ep02.pth",
+      "pu_floor": 0.0,
+      "weight": 0.16
+    }
+  ],
+  "readers": [
+    {
+      "name": "m6_kd_soup",
+      "arch": "hybrid",
+      "path": "weights/v3/ssr/m6_kd_soup.pth",
+      "pu_floor": 0.25,
+      "weight": 0.22
+    },
+    {
+      "name": "m4_kd_soup",
+      "arch": "hybrid",
+      "path": "weights/v3/ssr/m4_kd_soup.pth",
+      "pu_floor": 0.25,
+      "weight": 0.22
+    },
+    {
+      "name": "v4_w3_soup",
+      "arch": "hybrid",
+      "path": "weights/v3/ssr/w3_v4_soup.pth",
+      "pu_floor": 0.25,
+      "weight": 0.24
+    },
+    {
+      "name": "rv3_w3_soup",
+      "arch": "hybrid",
+      "path": "weights/v3/ssr/w3_rv3_soup.pth",
+      "pu_floor": 0.0,
+      "weight": 0.16
+    },
+    {
+      "name": "arg_w3_soup",
+      "arch": "hybrid",
+      "path": "weights/v3/ssr/w3_arg_soup.pth",
+      "pu_floor": 0.0,
+      "weight": 0.16
+    }
+  ]
+}

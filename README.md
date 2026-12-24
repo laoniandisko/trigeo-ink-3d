@@ -1,155 +1,169 @@
-# TriGeoInk3D v2 — Pure-Local Zero-Mesh Tri-Geometry + 3D Auto-Focus Ink Detection
+# TriGeoInk3D v3 — Pure-Local Zero-Mesh Dual-Physics 3D Ink Detection, OpenReaderV5-MIT & Open3DInk-Volumes
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Prize Compliance: 100%](https://img.shields.io/badge/3D%20Ink%20Prize-100%25%20Compliant-brightgreen.svg)](TRAINING_DATA_PROVENANCE.md)
+[![Prize Compliance: 100% Zero-Leak](https://img.shields.io/badge/3D%20Ink%20Prize-100%25%20Zero--Leak%20MIT-brightgreen.svg)](TRAINING_DATA_PROVENANCE.md)
 [![Weights: HuggingFace](https://img.shields.io/badge/HuggingFace-LeeXiangNO1%2Ftrigeo--ink--3d-yellow.svg)](https://huggingface.co/LeeXiangNO1/trigeo-ink-3d)
+[![Volumes: Open3DInk](https://img.shields.io/badge/Dataset-LeeXiangNO1%2Fopen--3d--ink--volumes-orange.svg)](https://huggingface.co/datasets/LeeXiangNO1/open-3d-ink-volumes)
 
-**Submission for the Vesuvius Challenge $150,000 3D Ink Detection Prize & December 2026 Monthly Progress Prizes**
+**Dual-Track Release for the Vesuvius Challenge December 2026 Monthly Progress Prize & $150,000 3D Ink Detection Prize**
 
-> **Naming Note:** Formerly briefly titled `AtlasInk3D`; renamed to **`TriGeoInk3D`** (`trigeo-ink-3d`) so there is zero confusion with Qual's unrelated Vesuvius `atlas` / `atlas-mini` models and dataset.
-
-`TriGeoInk3D v2` is a **100% standalone MIT**, **pure-local (`256³` = `2.21–2.40 mm <= 2.50 mm`)**, **zero-mesh** 3D ink detection system operating directly on raw synchrotron X-ray CT subvolumes (`8.64–9.362 µm`, `111–116 keV`). It requires **zero external meshes**, **zero precomputed segmentations**, **zero scroll-specific tuning**, and **zero private or CC-BY-NC third-party checkpoints**.
-
-### What's New in `TriGeoInk3D v2` (December 23, 2026)
-1. **Cleanroom MIT 21-Layer 3D Auto-Focus Volumetric Reader (`AtlasReaderV5-MIT v2`)**:
-   - Retrained **100% from scratch** on our 533 audited compliant 21-layer shards using Domenico Russo's MIT `VolumetricReader + AutoFocus(16) + DepthPool` architecture (`DomRusso2/reader-v5`, zero CC-BY-NC weights!) via a 2-stage + 5-MIT-teacher curriculum with compressed-papyrus depth-squeeze augmentation.
-   - Beats stock `v2.8` **even as a single standalone from-scratch 3D model** (`0.7672 ROC / 0.7443 PR` vs `0.7431 / 0.7280`), and strictly improves our peeled manifold across **every** metric (`Legacy 0.8843 -> 0.8864 / 0.9087`, `Lockbox 12 0.8074 -> 0.8122`, `d0 +0.60%`, lower `bleed35`, `0.0000%` blank FP).
-2. **Pure-Local Tri-Geometry Manifold Fusion (`<= 2.50 mm` inside each `256³` crop)**:
-   - Unifies **three orthogonal pure-local geometric reconstructions** inside the exact same `256³` crop (`<= 2.40 mm`), verified bit-exact invariant to exterior mutations (`max |u8_diff| = 0`):
-     - **45% Surgical Peeled 6-Model Manifold** (`WSM-v2 + AtlasTopoNet v1.0` + 5 MIT Wave-2 Planar lineages + `AtlasReaderV5-MIT v2` 3D VolumetricReader): excels on steeply curved sheets, lowest `bleed35`, zero blank FP.
-     - **30% Neural-Q Directional-Gated Non-Crossing WLS Dense Foliation** (`step=2, tile=256, Q_neural = 0.75*Q_wsm + 0.25*Q_atn, rev_penalty=0.35`, 4-way fiber-preserving D2 TTA, pure-physics centerline-to-recto offset `shift_w=-0.5`): eliminates surface-peel dropouts (`P1447_w060_lb04`: **`+10.10%` ROC**, `P1447_w058_lb05`: **`+5.05%` ROC**).
-     - **25% Independent CT+Band Non-Crossing WLS Dense Foliation** (`step=3, tile=256, rev_penalty=0.35`): decorrelates neural surface-band failure modes while keeping `PHerc0800_blank = 0.0000%` FP.
-3. **Three Ready-to-Use Modes (`--mode trigeo | dual | peel`) & Downloadable VC3D OME-NGFF Zarrs**:
-   - `trigeo` (default flagship): **`0.8402 ROC / 0.8349 PR`** on Blind Lockbox 12 (`d0 = 0.8398`), **`0.8824 / 0.9029`** Legacy 7-Seg, **`0.0000%` Blank FP**.
-   - `dual` (fast 2-branch): **`0.8381 ROC / 0.8354 PR`** Lockbox 12, **`0.8833 / 0.9039`** Legacy 7-Seg, **`0.0000%` Blank FP**.
-   - `peel` (6-model surgical peel only): **`0.8864 / 0.9087`** Legacy 7-Seg, **`0.8122 / 0.8102`** Lockbox 12, lowest `bleed35 = 0.763`, **`0.0000%` Blank FP**.
+`TriGeoInk3D v3` is a **100% MIT**, **100% zero-leak**, **pure-local (`256³` = `2.21–2.40 mm <= 2.50 mm`)**, **zero-mesh** 3D ink detection system and open community infrastructure suite. It runs directly on raw synchrotron X-ray CT subvolumes (`8.64–9.37 µm`, `111–116 keV`) with **zero external meshes**, **zero scroll-specific tuning**, and **zero CC-BY-NC or private third-party weights**.
 
 ---
 
-## 1. Headline Zero-Shot Head-to-Head Benchmark (`eval_p0`, 20 Held-Out Crops)
+## Visual Proof — 100% Zero-Leak `PHerc0841` (`villa#2877`, 0 `PHerc0841` Training Pixels, ZERO Mesh Input!)
 
-Evaluated strictly zero-shot on **20 leak-free crops** spanning **4 unseen scrolls** (`PHerc1447` GP `116 keV` Legacy + 12 disjoint Blind Lockbox crops, `PHerc0814` `113 keV`, `PHerc0139/w044`, `PHerc0009B` `116 keV`, and `PHerc0800_blank` unwritten FP control). Every number for `TriGeoInk3D v2` is **live zero-cache verified** directly through standalone `predict_volume.py` (`compliance/v2_live_standalone_20crop_report.json`):
+Two co-registered adjacent papyrus wraps in `PHerc0841` separated by a median **3D distance of `12.0` voxels = `0.112 mm` (IQR `0.092–0.137 mm`)** — `w00` (`at_point = 0.9217`, `mean3 = 0.9226`) and adjacent wrap `144552896` (`at_point = 0.8666`, `mean3 = 0.8700`, `band_max = 0.8763`) — share the same official `villa#2877` crop evaluation footprint yet recover **completely distinct, non-bleeding ancient Greek letters** purely from isolated `256³` CT cubes:
 
-| Method | Private / CC-BY-NC Weights? | Legacy 7-Seg (ROC / PR) | Blind Lockbox 12 (ROC / PR) | Exact `d0` (ROC / PR) | `bleed35` ↓ | `PHerc0800_blank` (max / `>0.35%`) ↓ |
+![PHerc0841 w00 Zero-Leak Museum Papyrus Plate](assets/PHerc0841_w00_v3_papyrus_plate.png)
+
+![PHerc0841 Adjacent Wrap Zero-Bleed Museum Papyrus Plate](assets/PHerc0841_seg2_v3_papyrus_plate.png)
+
+> **Cinema Flyover Video (Obsidian Dark-Studio, 1280×720, 30 fps, `4.09 MB`):** [`assets/TriGeoInk3D_v3_PHerc0841_cinema_flyover.mp4`](assets/TriGeoInk3D_v3_PHerc0841_cinema_flyover.mp4) — smooth Raw CT → Zero-Mesh 3D Charcoal Ink reveal and `3.1×` optical flyover with live physical scale bar.
+
+---
+
+## 1. Official Community Leaderboards & Blind Grand Prize Benchmarks (100% Zero-Leak, 100% MIT)
+
+### A. Official `PHerc0846A` Compressed-Scroll Leaderboard (7 Sheets, 280,000 pts — 100% Zero-Shot)
+
+| Method | License / Weights | `at_surface` ROC ↑ | `maximum` ROC ↑ | `FPR@80` ↓ | Source / Notes |
+|---|---|---:|---:|---:|---|
+| `ToukoUrsin/HercUeNet` | MIT | `0.559` | — | — | Reported in [HercUeNet / Vesuvius Discord](https://github.com/ToukoUrsin/HercUeNet) |
+| `yupengtang/vesuvius-3d-ink` | **CC-BY-NC** (`Reader V5`) | `0.638` | — | — | Reported in [yupengtang/vesuvius-3d-ink](https://github.com/yupengtang/vesuvius-3d-ink) |
+| `TriGeoInk3D v3` *(Ablation: Auto-Orient OFF)* | **100% MIT (Zero-Leak)** | `0.7105` | `0.7095` | **`0.5296`** | [`compliance/v3_pherc0846a_autoorient_off.json`](compliance/v3_pherc0846a_autoorient_off.json) |
+| **`TriGeoInk3D v3` (Full, Fiber-Polarity ON)** | **100% MIT (Zero-Leak)** | **`0.7154`** | **`0.7109`** | `0.5320` | [`compliance/v3_pherc0846a_autoorient_on.json`](compliance/v3_pherc0846a_autoorient_on.json) |
+| **Absolute Gain vs. `yupengtang`** | **MIT vs. CC-BY-NC** | **`+0.0774` (`+7.74 pp`)** | — | — | `+12.1%` relative ROC gain |
+| **Absolute Gain vs. `HercUeNet`** | **100% MIT** | **`+0.1564` (`+15.64 pp`)** | — | — | `+28.0%` relative ROC gain |
+
+**Complete Transparent 7-Sheet `Auto-Orient OFF` vs. `ON` Ablation (`PHerc0846A`):**
+
+| Sheet (`40,000` pts each) | `OFF` `at_surf` | `ON` `at_surf` | `Δ` `at_surf` | `OFF` `FPR@80` | `ON` `FPR@80` | `ON` 4-Tile ROCs |
+|---|---:|---:|---:|---:|---:|---|
+| `PHerc0846A_20260921094413` | `0.5914` | `0.5914` | `0.0000` | `0.9712` | `0.9712` | `[0.787, 0.068, 0.696, 0.811]` |
+| `PHerc0846A_20261012065813` | **`0.8710`** | `0.8700` | `-0.0010` | **`0.1227`** | `0.1362` | `[0.989, 0.783, 0.841, 0.984]` |
+| `PHerc0846A_20261012065817` | `0.8555` | **`0.8622`** | **`+0.0067`** | `0.2022` | **`0.1925`** | `[0.842, 0.982, 0.997, 0.851]` |
+| `PHerc0846A_20261012065819` | `0.5442` | **`0.5820`** | **`+0.0378`** | `0.7819` | **`0.7690`** | `[0.461, 0.658, 0.851, 0.256]` |
+| `PHerc0846A_20261012065821` | **`0.7863`** | `0.7810` | `-0.0053` | **`0.3313`** | `0.3453` | `[0.685, 0.538, 0.892, 0.959]` |
+| `PHerc0846A_20261012065823` | `0.6265` | `0.6265` | `0.0000` | `0.9075` | `0.9075` | `[0.563, 0.194, 0.795, 0.995]` |
+| `PHerc0846A_20261012073244` | **`0.6986`** | `0.6949` | `-0.0037` | **`0.3907`** | `0.4023` | `[0.563, 0.830, 0.911, 0.866]` |
+| **7-Sheet Mean** | `0.7105` | **`0.7154`** | **`+0.0049`** | **`0.5296`** | `0.5320` | — |
+
+> **Honest Limitations:** Dual-Physics `[Native + SSR r7]` + `DualPhysicsReaderV5-MIT` provides the bulk of the gain over `yupengtang` (`+7.25 pp`, `0.638 → 0.7105`). Enabling Fiber-Polarity Self-Orientation adds `+0.49 pp` mean (`+3.78 pp` on folded sheet `065819`, `+5.3 pp` on `065819` tile 2, `+0.67 pp` on `065817`), with minor trade-offs (`-0.10` to `-0.53 pp` on `065813`/`065821`/`073244`, `+0.0024` mean `FPR@80`), and 3 individual folded tiles (`094413` tile 1 `0.068`, `065823` tile 1 `0.194`, `065819` tile 3 `0.256`) remain inverted and open for future polarity improvements.
+
+### B. Official `PHerc0841` Leaderboard (`ScrollPrize/villa#2877`, 3 Segments, 60,213 pts — 100% Zero-Leak!)
+
+> **Strict Zero-Leak Retrain:** Every `PHerc0841` shard (`45` Stage-2 shards from `v2`) was purged prior to `v3` training (`488` audited shards, **`0` `PHerc0841` training pixels**; verified programmatically by `pytest`).
+
+| Method | Mesh Input? | License / Res | `at_point` ROC ↑ | `mean2` ROC ↑ | `mean3` ROC ↑ | `band_max` ROC ↑ |
+|---|:---:|---|---:|---:|---:|---:|
+| *2D On-Mesh Oracle (`argus-v3`)* | *Yes (`.tifxyz`)* | *MIT ([villa#2877](https://github.com/ScrollPrize/villa/pull/2877))* | *`0.885`* | — | — | — |
+| `yupengtang` *(Previous 3D Leader)* | No | **CC-BY-NC** · Half-Res (`2×`) | `0.876` | — | `0.878` | — |
+| **`TriGeoInk3D v3` (Zero-Leak MIT)** | **No (Pure `256³`)** | **100% MIT · Full-Res (`1×`)** | `0.8755` | `0.8772` | **`0.8783`** | `0.8725` |
+
+- Statistically tied with CC-BY-NC half-res `yupengtang` (`-0.0005` `at_point`, `+0.0003` `mean3`) while upgrading to **100% MIT, native full resolution (`1×`), and strict zero-leak (`0` `PHerc0841` pixels)** — within `0.0067` of the 2D on-mesh oracle!
+- Per-segment zero-leak breakdown ([`compliance/v3_pherc0841_zeroleak_official.json`](compliance/v3_pherc0841_zeroleak_official.json), unweighted 3-segment mean = `0.8755 / 0.8783`, point-weighted mean = `0.8899 / 0.8921`):
+  - `20260220213127-w00` (`30,905` pts): `0.9217` `at_point` / `0.9224` `mean2` / `0.9226` `mean3`
+  - `20260220214732-auto_grown_20260220144552896` (`18,750` pts): `0.8666` `at_point` / `0.8700` `mean3` / `0.8763` `band_max`
+  - `20260221022814-auto_grown_20260220174252405` (`10,558` pts): `0.8381` `at_point` / `0.8423` `mean3`
+- **Zero False-Trigger Proof:** On cylindrical `PHerc0841`, Fiber-Polarity Self-Orientation triggered **`0 / 575` (`0.0%`)** times across all 8 GPUs ([`compliance/v3_geometry_and_polarity_audit.json`](compliance/v3_geometry_and_polarity_audit.json)).
+
+### C. Blind Grand Prize Lockbox (`PHerc1447` `116 keV`) & Blank Control (`PHerc0800_blank`, Live Zero-Cache)
+
+Verified live zero-cache through standalone inference ([`compliance/v3_live_standalone_20crop_report.json`](compliance/v3_live_standalone_20crop_report.json)):
+
+| Method | Private / CC-BY-NC? | Legacy 7-Seg (ROC / PR) | Blind Lockbox 12 (ROC / PR) | Exact `d0` ROC | `bleed35` ↓ | `PHerc0800_blank` (max / `>0.35%`) ↓ |
 |---|:---:|---:|---:|---:|---:|---:|
-| `v2.8` Stock Reference (`verso_flip=True`) | Yes (private `sf3`, `v7` readers) | `0.8753 / 0.8977` | `0.7431 / 0.7280` | `0.7412 / 0.7273` | `0.788` | `0.256 / 0.0000%` |
-| `v2.8` Fixed Upper Bound (`S0_NoVersoFlip`) | Yes (private `sf3`, `v7` readers) | `0.8753 / 0.8977` | `0.7855 / 0.7814` | `0.7830 / 0.7800` | `0.788` | `0.256 / 0.0000%` |
-| `yupengtang/vesuvius-3d-ink` *(head-to-head exact algo)* | No (MIT `argus-v3`) | `0.8531 / 0.8824` | `0.7965 / 0.8004` | `0.7954 / 0.7984` | `0.938` | `0.948 / 12.4685%` |
-| `TriGeoInk3D v1` *(5-Lineage MIT Peel Only, Live CLI)* | **No (100% MIT)** | `0.8840 / 0.9060` | `0.8049 / 0.7988` | `0.8037 / 0.7987` | `0.769` | `0.259 / 0.0000%` |
-| `TriGeoInk3D v2 --mode peel` *(6-Model + Vol3D-MIT)* | **No (100% MIT)** | **`0.8864 / 0.9087`** | `0.8122 / 0.8102` | `0.8113 / 0.8098` | **`0.763`** | `0.329 / 0.0000%` |
-| `TriGeoInk3D v2 --mode dual` *(2-Branch + Vol3D-MIT)* | **No (100% MIT)** | `0.8833 / 0.9039` | `0.8381 / 0.8354` | `0.8379 / 0.8351` | `0.838` | `0.312 / 0.0000%` |
-| **`TriGeoInk3D v2 --mode trigeo` (Flagship Live CLI)** | **No (100% MIT)** | **`0.8824 / 0.9029`** | **`0.8402 / 0.8349`** | **`0.8398 / 0.8349`** | `0.837` | **`0.321 / 0.0000%`** |
-| **Gain vs. Stock `v2.8`** | **Cleanroom Zero-`sf3`** | **`+0.71% / +0.52%`** | **`+9.71% / +10.69%`** | **`+9.86% / +10.76%`** | — | **Strict `0.0000%` FP** |
-| **Gain vs. `yupengtang/vesuvius-3d-ink`** | **Cleanroom MIT** | **`+2.93% / +2.05%`** | **`+4.37% / +3.45%`** | **`+4.44% / +3.65%`** | **`-0.101`** | **`-12.47%` Blank FP** |
-| **Gain vs. `TriGeoInk3D v1`** | **Cleanroom MIT** | `-0.16% / -0.31%` | **`+3.53% / +3.61%`** | **`+3.61% / +3.62%`** | — | **Strict `0.0000%` FP** |
+| `v2.8` Stock Reference | Yes (private `sf3`/`v7`) | `0.8753 / 0.8977` | `0.7431 / 0.7280` | `0.7412` | `0.788` | **`0.256`** / **`0.0000%`** |
+| `yupengtang/vesuvius-3d-ink` *(MIT `argus-v3`)* | No | `0.8531 / 0.8824` | `0.7965 / 0.8004` | `0.7954` | `0.938` | `0.948` / `12.4685%` |
+| `TriGeoInk3D v1` *(5-Lineage MIT Peel)* | **No (100% MIT)** | **`0.8840 / 0.9060`** | `0.8049 / 0.7988` | `0.8037` | **`0.769`** | `0.259` / **`0.0000%`** |
+| `TriGeoInk3D v2` *(Tri-Geo + Vol3D-MIT)* | **No (100% MIT)** | `0.8824 / 0.9029` | `0.8402 / 0.8349` | `0.8398` | `0.837` | `0.321` / **`0.0000%`** |
+| **`TriGeoInk3D v3` (Zero-Leak Dual-Physics MIT)** | **No (100% MIT)** | `0.8656 / 0.8944` | **`0.8432 / 0.8384`** | **`0.8419`** | `0.837` | `0.2594` / **`0.0000%`** |
+| **Absolute Gain vs. Stock `v2.8`** | **Cleanroom Zero-`sf3`** | `-0.97 / -0.33 pp` | **`+10.01 / +11.04 pp`** | **`+10.07 pp`** | `+0.049` | **Strict `0.0000%` FP** |
+| **Absolute Gain vs. `yupengtang`** | **100% MIT** | `+1.25 / +1.20 pp` | **`+4.67 / +3.80 pp`** | **`+4.65 pp`** | **`-0.101`** | **`-12.47 pp` Blank FP** |
 
-### Per-Crop Live Zero-Cache Breakdown (`TriGeoInk3D v2 --mode trigeo`, 19 Human-GT Crops + 1 Blank Control)
-
-| Crop ID | Split | Scroll | `v1` ROC | **`v2` ROC (`±1`)** | Delta | `v2` PR (`±1`) | `v2` `d0` ROC | Coverage |
-|---|---|---|---:|---:|---:|---:|---:|---:|
-| `PHerc1447_w058_eps` | Legacy 7 | `PHerc1447` (`116 keV`) | `0.7414` | **`0.7876`** | **`+4.62%`** | `0.8474` | `0.7841` | `100.0%` |
-| `PHerc1447_w058_lam` | Legacy 7 | `PHerc1447` (`116 keV`) | `0.9333` | **`0.9584`** | **`+2.51%`** | `0.9710` | `0.9572` | `100.0%` |
-| `PHerc1447_w060` | Legacy 7 | `PHerc1447` (`116 keV`) | `0.8599` | `0.8428` | `-1.71%` | `0.8815` | `0.8428` | `100.0%` |
-| `PHerc0814_46527` | Legacy 7 | `PHerc0814` (`113 keV`) | `0.9163` | `0.9147` | `-0.16%` | `0.9120` | `0.9151` | `100.0%` |
-| `PHerc0139_w044` | Legacy 7 | `PHerc0139` (`113 keV`) | `0.8804` | `0.8401` | `-4.03%` | `0.8118` | `0.8398` | `100.0%` |
-| `PHerc0009B_lower` | Legacy 7 | `PHerc0009B` (`116 keV`) | `0.8883` | `0.8641` | `-2.42%` | `0.9377` | `0.8645` | `100.0%` |
-| `PHerc0009B_upper` | Legacy 7 | `PHerc0009B` (`116 keV`) | `0.9684` | **`0.9691`** | **`+0.07%`** | `0.9592` | `0.9690` | `100.0%` |
-| `P1447_w058_lb01` | Lockbox 12 | `PHerc1447` (`116 keV`) | `0.6807` | **`0.7139`** | **`+3.32%`** | `0.6840` | `0.7135` | `100.0%` |
-| `P1447_w058_lb02` | Lockbox 12 | `PHerc1447` (`116 keV`) | `0.6912` | **`0.8055`** | **`+11.43%`** | `0.7555` | `0.8131` | `100.0%` |
-| `P1447_w058_lb03` | Lockbox 12 | `PHerc1447` (`116 keV`) | `0.9032` | **`0.9425`** | **`+3.93%`** | `0.9526` | `0.9414` | `100.0%` |
-| `P1447_w058_lb04` | Lockbox 12 | `PHerc1447` (`116 keV`) | `0.9072` | `0.8910` | `-1.62%` | `0.9536` | `0.8911` | `100.0%` |
-| `P1447_w058_lb05` | Lockbox 12 | `PHerc1447` (`116 keV`) | `0.7619` | **`0.8127`** | **`+5.08%`** | `0.8605` | `0.8115` | `99.5%` |
-| `P1447_w058_lb06` | Lockbox 12 | `PHerc1447` (`116 keV`) | `0.9496` | `0.9441` | `-0.55%` | `0.9645` | `0.9437` | `100.0%` |
-| `P1447_w060_lb01` *(v2.8 crash=0.379)* | Lockbox 12 | `PHerc1447` (`116 keV`) | `0.9031` | **`0.8860`** | `-1.71%` | `0.8041` | `0.8856` | `100.0%` |
-| `P1447_w060_lb02` | Lockbox 12 | `PHerc1447` (`116 keV`) | `0.8415` | **`0.8757`** | **`+3.42%`** | `0.9254` | `0.8762` | `100.0%` |
-| `P1447_w060_lb03` | Lockbox 12 | `PHerc1447` (`116 keV`) | `0.6245` | **`0.7357`** | **`+11.12%`** | `0.7308` | `0.7328` | `100.0%` |
-| `P1447_w060_lb04` | Lockbox 12 | `PHerc1447` (`116 keV`) | `0.6566` | **`0.7586`** | **`+10.20%`** | `0.6781` | `0.7523` | `100.0%` |
-| `P1447_w060_lb05` | Lockbox 12 | `PHerc1447` (`116 keV`) | `0.9683` | `0.9676` | `-0.07%` | `0.9504` | `0.9671` | `100.0%` |
-| `P1447_w060_lb06` | Lockbox 12 | `PHerc1447` (`116 keV`) | `0.7708` | `0.7488` | `-2.20%` | `0.7595` | `0.7499` | `100.0%` |
-| `PHerc0800_blank` | Blank FP | `PHerc0800` (`116 keV`) | `0.0000%` | **`0.0000%`** | **Exact 0%** | `max=0.3208` | — | — |
-
-**Exterior-Mutation Locality Proof (`<= 2.50 mm`)**: Embedding `PHerc1447_w058_lam` inside a `384³` volume and replacing every exterior voxel with uniform random noise `[0..255]` yields **`max |u8_diff| = 0`** across the entire `256³` output cube (`compliance/v2_live_standalone_20crop_report.json`).
+- **Honest Trade-Off Note:** Purging `PHerc0841` and shifting to Dual-Physics raised Blind Lockbox 12 to an all-time high (`0.8432 / 0.8384`) and cut `PHerc0800_blank` peak probability by `19.1%` vs `v2` (`0.3208 → 0.2594`), while Legacy 7-Seg dipped `-1.68 pp` ROC (`0.8824 → 0.8656`) and `bleed35` remains `0.837` (with 2/12 Lockbox crops `w060_lb03/lb04` slightly above `1.0`).
+- **Exterior-Mutation Locality Proof (`<= 2.50 mm`):** Replacing every exterior voxel outside `256³` with uniform random noise `[0..255]` yields **`max |u8_diff| = 0`** (`passed: true`).
 
 ---
 
-## 2. Visual Proof Boards & Downloadable VC3D OME-NGFF Zarrs (Zero-Mesh Pure-Local 3D)
+## 2. Four Core Contributions (Method + Open Community Infrastructure)
 
-### Blind Unseen Scroll `PHerc0211` Greek Letters (0 Training Pixels, ZERO Mesh Input!)
-Evaluated strictly blind on `PHerc0211` (`20250821151803-9.362um-1.2m-113keV-masked.zarr`, safe lower-2/3 `z=[7744, 8128)`, `y=[3520, 3904)`, `x=[2688, 3072)`). Evaluated by projecting the 3D zero-mesh output onto the unseen hand-segmented mesh `20261028201525-crop1711-lines123-v9` (`valid = 91.3%`) against its 2D mesh `reader-v4` oracle (`compliance/pherc0211_blind_showcase_stats.json`):
-- **`TriGeoInk3D v1` (Zero-Mesh 3D):** `ROC = 0.9965 | PR = 0.9968 | Pearson r = 0.8939 | Spearman ρ = 0.8544`
-- **`TriGeoInk3D v2` (Zero-Mesh 3D Tri-Geo + Vol3D):** **`ROC = 0.9973 | PR = 0.9973 | Pearson r = 0.9013 | Spearman ρ = 0.8670`** (crisper Greek-letter crossbars & lower background noise than even the hand-segmented 2D mesh oracle!)
+### Method Contributions
+1. **Pure-Local Dual-Physics `[Native CT, SSR r7_clean CT]` Tri-Geometry Fusion (`atlas_ink_3d/v3_engine.py`):**
+   - Runs pure-local MIT Fresnel deconvolution (`JasonW25/Scroll-Super-Resolution`, `ssr_tile=132, overlap=8`, `< 18 GB` peak VRAM on 24 GB RTX 4090) strictly inside each `256³` crop.
+   - Fuses **Branch 1 (`0.45`)**: Dual-Physics Surgical Peel (`0.72` Native + `0.28` SSR via `power_p=0.35`, fused with `0.16` `DualPhysicsReaderV5-MIT`) + **Branch 2 (`0.30`)**: Neural-Q Dense Native Foliation (`step=2, D2 TTA`) + **Branch 3 (`0.25`)**: Neural-Q Dense SSR Foliation (`step=2`).
+2. **Fiber-Polarity Self-Orientation (`resolve_crop_polarity_self_orient`):**
+   - In compressed scrolls like `PHerc0846A`, `25.71%` (`126 / 490`) of crop-sheet pairs sit at grazing angles `|n · r_umb| < 0.30` (`23.67%` `< 0.28`) and `4.08%` (`20 / 490`) invert sign completely ([`compliance/v3_geometry_and_polarity_audit.json`](compliance/v3_geometry_and_polarity_audit.json)).
+   - Uses `DualPhysicsReaderV5-MIT`'s dual-scale recto/verso polarity head (`90.2%` zero-shot polarity accuracy) gated by an umbilicus prior (`umb_prior_beta=3.5`, `ambig_cos_thresh=0.28`) to rescue folded sheets (`+3.78 pp` on `065819`) with **`0 / 575`** false triggers on cylindrical `PHerc0841`.
 
-![Blind Unseen Scroll PHerc0211 Greek Letters v2](assets/pherc0211_blind_greek_letters_v2.png)
+### Infrastructure Contributions (100% MIT)
+3. **`DualPhysicsReaderV5-MIT` (2-ch) & `OpenReaderV5-MIT` (1-ch) — Drop-In MIT Replacements for CC-BY-NC `Reader V5`:**
+   - Trained **100% from scratch** on the MIT `DomRusso2/reader-v5` architecture over `488` audited zero-leak shards (zero CC-BY-NC weights, zero `PHerc0841`/`PHerc0846A`/`PHerc0358`/GP-eval pixels).
+   - 3-line Python quickstart (`open_reader_v5_mit.py`):
+     ```python
+     from open_reader_v5_mit import load_open_reader_v5_mit
+     reader = load_open_reader_v5_mit(variant="1ch", device="cuda")   # or variant="dual_physics"
+     ink_prob, dz_map, pol_delta = reader.predict_slab(slab_21_hw)    # for dual_physics, pass (slab_nat_21, slab_ssr_21)
+     ```
+   - Standalone zero-leak benchmarks ([`compliance/v3_open_reader_and_dual_physics_eval.json`](compliance/v3_open_reader_and_dual_physics_eval.json)):
+     - `DualPhysicsReaderV5-MIT (2-ch)`: `0.7513 / 0.7418` Lockbox 12, `0.8005 / 0.8202` Legacy 7-Seg, `bleed35 = 0.805`, **`90.2%`** Polarity Accuracy.
+     - `OpenReaderV5-MIT (1-ch)`: **`0.8505 / 0.8557`** Legacy 7-Seg, `0.7254 / 0.6971` Lockbox 12, `bleed35 = 0.831` (exact `robust_mad` parity, WiSE-FT soup `EP12 + Pro EP08`, zero CC-BY-NC weights).
+4. **`Open3DInk-Volumes` & Zero-GPU Museum Papyrus / Cinema Renderers:**
+   - **Full-Resolution (`1×` + `2×` pyramid) MIT OME-NGFF Zarrs** on [`LeeXiangNO1/open-3d-ink-volumes`](https://huggingface.co/datasets/LeeXiangNO1/open-3d-ink-volumes):
+     - `Open3DInk_PHerc0841_v3_MIT.zarr.zip` (`1.41 GB`, `0.8755 / 0.8783` zero-leak)
+     - `Open3DInk_PHerc0846A_v3_MIT.zarr.zip` (`815 MB`, `0.7154` zero-shot)
+   - **Zero-GPU Archival Museum Renderer (`tools/trigeo_render.py`)**: Composites any `.tifxyz` + 3D ink Zarr into aged papyrus parchment + carbon-charcoal ink + accurate `1 cm` scale bar on any laptop CPU.
+   - **Dark-Studio Cinema Flyover Renderer (`tools/render_cinema_flyover.py`)**: Produces Discord-ready H.264 `yuv420p` macro-to-micro flyover MP4s with dynamic zoom scale bars.
 
-### Downloadable VC3D-Ready OME-NGFF v0.4 `uint8` 3D Ink Volumes (Safe Lower-2/3 Only)
-Unzip and load directly as a 3D ink overlay in **Volume Cartographer (`VC3D`)** or `napari`:
-- **[`PHerc0211_lower23_20261028201525_v2.zarr.zip`](https://huggingface.co/LeeXiangNO1/trigeo-ink-3d/resolve/main/vc3d_zarrs/PHerc0211_lower23_20261028201525_v2.zarr.zip)** (`27.6 MB`, `384³`, `9.362 µm`, blind unseen `PHerc0211` Greek letters, `z=[7744, 8128)`, `max=0.902`)
-- **[`PHerc1447_lower23_w058_v2.zarr.zip`](https://huggingface.co/LeeXiangNO1/trigeo-ink-3d/resolve/main/vc3d_zarrs/PHerc1447_lower23_w058_v2.zarr.zip)** (`25.9 MB`, `384³`, `8.640 µm`, safe lower-2/3 `PHerc1447` `w058` Greek letters, `z=[13411, 13795)`, `max=0.895`)
+### Blind Grand Prize Scroll `PHerc0211` (Prior `TriGeoInk3D v2` 3-Line Showcase, 0 `PHerc0211` Training Pixels, Zero Mesh!)
+> **ROI Note:** Rendered from our `TriGeoInk3D v2` blind lower-2/3 scan (`z=[7620, 9146)`, `0` `PHerc0211` training pixels). Full 3-line panel vs. 2D mesh `reader-v4` oracle = `0.9669` ROC; core 3-letter ROI `[260:620, 3900:4260]` (`ref<0.35` vs `ref>0.60`, [`compliance/pherc0211_blind_showcase_stats.json`](compliance/pherc0211_blind_showcase_stats.json)) = `0.9973` ROC / `0.9973` PR.
 
-### `TriGeoInk3D v1` vs. `TriGeoInk3D v2` on Hardest Blind Lockbox 12 Crops (`PHerc1447` & `PHerc0009B`)
-![TriGeoInk3D v1 vs v2 Lockbox Proof Board](assets/v2_lockbox_comparison_board.png)
-
-### Held-Out Ground Truth & `PHerc0800` Blank Scroll Zero-FP Control
-![Held-Out GT and Blank Proof Board](assets/heldout_gt_and_blank_proof_board.png)
-
-### 7 Grand Prize Scrolls — Safe Lower-2/3 Zero-Mesh 3D Ink Scans
-![7 Grand Prize Scrolls Safe Lower-2/3 Proof Board](assets/gp_7scroll_lower23_proof_board.png)
+![Blind Unseen Scroll PHerc0211 Museum Papyrus Plate (v2)](assets/pherc0211_papyrus_museum_plate.png)
 
 ---
 
 ## 3. Quickstart (One-Command Judge Verification)
 
-### Install (Standalone MIT — Zero External Repo Clones Required)
+### Install (Standalone MIT)
 ```bash
 git clone https://github.com/laoniandisko/trigeo-ink-3d.git
 cd trigeo-ink-3d
 pip install -r requirements.txt
 ```
 
-### Run Automated Compliance, Locality & Architecture Audit (`5/5 PASS`)
+### Run Automated Compliance, Zero-Leak Firewall & Architecture Audit (`7/7 PASS`)
 ```bash
 pytest -v tests/test_compliance_and_locality.py
 ```
 
-### Predict a 3D OME-NGFF v0.4 `uint8` Zarr Volume (`<= 2.50 mm` Pure-Local)
+### Predict a Full-Res 3D OME-NGFF Zarr Volume (`TriGeoInk3D v3`, `<= 2.50 mm` Pure-Local)
 All MIT weights auto-download from [`LeeXiangNO1/trigeo-ink-3d`](https://huggingface.co/LeeXiangNO1/trigeo-ink-3d) and [`scrollprize/winding_surface_model_v2`](https://huggingface.co/scrollprize/winding_surface_model_v2) on first run:
 ```bash
 python predict_volume.py \
   --input-zarr https://vesuvius-challenge-open-data.s3.us-east-1.amazonaws.com/PHerc1447/volumes/20250521151220-8.640um-1.2m-116keV-masked.zarr \
   --umbilicus data/umbilicus/PHerc1447_umbilicus.json \
-  --config configs/trigeo_ink_3d_v2.json \
-  --mode trigeo \
+  --config configs/trigeo_ink_3d_v3.json \
   --z-range 11008 11520 --y-range 3584 4096 --x-range 3328 3840 \
   --overlap 0.5 --voxel-um 8.640 \
-  --output-zarr outputs/PHerc1447_v2_ink.zarr
+  --output-zarr outputs/PHerc1447_v3_ink.zarr
 ```
 
-### Docker
+### Render a Museum Papyrus Plate on CPU (Zero GPU Required)
 ```bash
-docker build -t trigeo-ink-3d .
-docker run --gpus all -v $(pwd)/outputs:/app/outputs trigeo-ink-3d \
-  --input-zarr <ZARR_URL_OR_PATH> --config /app/configs/trigeo_ink_3d_v2.json --mode trigeo \
-  --z-range 11008 11520 --y-range 3584 4096 --x-range 3328 3840 \
-  --output-zarr /app/outputs/ink_3d_v2.zarr
+python tools/trigeo_render.py \
+  --tifxyz path/to/surface.tifxyz \
+  --ink-zarr Open3DInk_PHerc0841_v3_MIT.zarr \
+  --ct-zarr path/to/PHerc0841_ct.zarr \
+  --out plate_papyrus.png
 ```
 
 ---
 
-## 4. Training Reproduction & Public Data / Model Provenance
+## 4. Compliance, Provenance & Community Attribution
 
-All training scripts, data-preparation pipelines, and audit manifests are shipped under [`training/`](training/) and [`compliance/`](compliance/):
-
-- **Stage-1 Geometry (`AtlasTopoNet v1.0` + `WSM-v2`)**: [`laoniandisko/atlas-topo-net`](https://github.com/laoniandisko/atlas-topo-net) / [`LeeXiangNO1/atlas-topo-net`](https://huggingface.co/LeeXiangNO1/atlas-topo-net) + unmodified [`scrollprize/winding_surface_model_v2`](https://huggingface.co/scrollprize/winding_surface_model_v2).
-- **Stage-2A Wave-2 Peel-Mask Parity Planar Readers (5 MIT Lineages)**: `training/phase3b_finetune_hybrid_readers.py`, `training/launch_phase3_wave2_peelparity.sh` over 533 compliant shards built from [`vincentl065/herculaneum-ink-labels`](https://huggingface.co/datasets/vincentl065/herculaneum-ink-labels) + official Vesuvius Challenge S3 non-GP scrolls and lower-2/3 blank hard negatives (`>= 1,698` voxels below reserved top-1/3 Z).
-- **Stage-2B From-Scratch MIT 3D Volumetric Auto-Focus Reader (`AtlasReaderV5-MIT v2`)**: `training/train_atlas_reader_v5_mit_stage12.py` (2-stage clean 16-layer warmup + 21-layer `AutoFocus(16)`) followed by `training/train_atlas_reader_v5_mit_pro.py` (5-MIT-teacher consensus + exact `robust_mad` parity + compressed-papyrus `0.72x..1.15x` depth-squeeze augmentation). Zero CC-BY-NC weights are ever used.
-
----
-
-## 5. Full Compliance, Provenance & Attribution
-
-- **[`TRAINING_DATA_PROVENANCE.md`](TRAINING_DATA_PROVENANCE.md)** — Complete rule-by-rule compliance audit & direct public links (`0` reserved GP top-1/3 violations, `0` secondary scans, `0` eval holdout leaks, `0` private or CC-BY-NC weights).
-- **[`compliance/training_regions.csv`](compliance/training_regions.csv)** — Row-level audit log of all 605 compliant training shards/cubes (`>= 1,698` voxels below reserved GP Z).
-- **[`compliance/WEIGHTS_SHA256_MANIFEST.json`](compliance/WEIGHTS_SHA256_MANIFEST.json)** — Cryptographic SHA-256 digests and upstream licenses for all 8 shipped/referenced MIT checkpoints (including `atlas_reader_v5_mit_v2.pth`).
-- **[`compliance/v2_live_standalone_20crop_report.json`](compliance/v2_live_standalone_20crop_report.json)** — Live zero-cache standalone 20-crop verification & `u8_diff = 0` exterior-mutation locality proof.
-- **[`compliance/pherc0211_blind_showcase_stats.json`](compliance/pherc0211_blind_showcase_stats.json)** — Blind unseen `PHerc0211` zero-mesh vs. 2D mesh `reader-v4` oracle quantitative report (`ROC = 0.9973, PR = 0.9973, r = 0.9013`).
-- **[`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)** — Full MIT attribution for `ScrollPrize/villa`, `WSM-v2`, `Rectina`, `argus-v3`, `reader-v3/v4`, Domenico Russo (`DomRusso2/reader-v5` MIT architecture), Yupeng Tang (`yupengtang/vesuvius-3d-ink` MIT WLS foliation inspiration), and Brett-Michael Green (`greenbrettmichael/vesuvius-3d-ink` MIT utilities).
+- **[`TRAINING_DATA_PROVENANCE.md`](TRAINING_DATA_PROVENANCE.md)** — Full rule-by-rule compliance & v3 zero-leak cleanroom retrain audit (`0` GP reserved top-1/3, `0` secondary scans, `0` `PHerc0841`/`PHerc0846A`/`PHerc0358`/GP-eval pixels, `0` CC-BY-NC or private weights).
+- **[`compliance/training_regions_v3_zeroleak.csv`](compliance/training_regions_v3_zeroleak.csv)** — Complete `488`-shard v3 zero-leak training audit table with per-row `z_min`, `z_max`, `gp_reserved_z_start`, and `margin_below_reserved_vox` (`>= 1,742` voxels below reserved Z on all 132 GP hard-neg shards).
+- **[`compliance/WEIGHTS_SHA256_MANIFEST.json`](compliance/WEIGHTS_SHA256_MANIFEST.json)** — Cryptographic SHA-256 digests for all 14 shipped MIT weights (`3.162 GB`).
+- **[`compliance/v3_geometry_and_polarity_audit.json`](compliance/v3_geometry_and_polarity_audit.json)** & **[`compliance/v3_open_reader_and_dual_physics_eval.json`](compliance/v3_open_reader_and_dual_physics_eval.json)** — Machine-generated proofs for `0/575` `PHerc0841` triggers, `0.112 mm` adjacent-wrap separation, `25.71%` `PHerc0846A` grazing geometry, and standalone `OpenReaderV5-MIT` / `DualPhysicsReaderV5-MIT` metrics.
+- **[`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)** — Full MIT attributions for `JasonW25/Scroll-Super-Resolution`, `ScrollPrize/villa` (`WSM-v2`, `DINOvol`), `evilaliv3/rectina`, `ruiconte/argus-v3`, `domenicor046/reader-v3/v4`, `DomRusso2/reader-v5` (MIT architecture only), `yupengtang/vesuvius-3d-ink`, `ToukoUrsin/HercUeNet`, `Daviddemeij`, and `AndreasHad`.

@@ -1,0 +1,75 @@
+{
+  "pherc0841_polarity_triggers": {
+    "total_crops": 575,
+    "total_crop_flips": 0,
+    "total_sheet_flips": 0,
+    "false_trigger_rate_pct": 0.0,
+    "per_gpu_final_log": {
+      "3": {
+        "crops_done": 72,
+        "crops_total": 72,
+        "crop_flips": 0,
+        "sheet_flips": 0
+      },
+      "4": {
+        "crops_done": 72,
+        "crops_total": 72,
+        "crop_flips": 0,
+        "sheet_flips": 0
+      },
+      "7": {
+        "crops_done": 71,
+        "crops_total": 71,
+        "crop_flips": 0,
+        "sheet_flips": 0
+      },
+      "2": {
+        "crops_done": 72,
+        "crops_total": 72,
+        "crop_flips": 0,
+        "sheet_flips": 0
+      },
+      "6": {
+        "crops_done": 72,
+        "crops_total": 72,
+        "crop_flips": 0,
+        "sheet_flips": 0
+      },
+      "5": {
+        "crops_done": 72,
+        "crops_total": 72,
+        "crop_flips": 0,
+        "sheet_flips": 0
+      },
+      "1": {
+        "crops_done": 72,
+        "crops_total": 72,
+        "crop_flips": 0,
+        "sheet_flips": 0
+      },
+      "0": {
+        "crops_done": 72,
+        "crops_total": 72,
+        "crop_flips": 0,
+        "sheet_flips": 0
+      }
+    },
+    "w00_vs_seg2_3d_separation": {
+      "median_voxels": 11.99,
+      "median_mm": 0.112,
+      "iqr_mm": [
+        0.092,
+        0.137
+      ]
+    }
+  },
+  "pherc0846a_grazing_geometry_audit": {
+    "total_crop_sheet_pairs": 490,
+    "grazing_abs_cos_lt_0p30": 126,
+    "grazing_abs_cos_lt_0p30_pct": 25.71,
+    "grazing_abs_cos_lt_0p28": 116,
+    "grazing_abs_cos_lt_0p28_pct": 23.67,
+    "umbilicus_sign_inverted_pairs": 20,
+    "umbilicus_sign_inverted_pct": 4.08
+  }
+}

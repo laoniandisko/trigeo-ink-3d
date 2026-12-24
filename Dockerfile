@@ -14,7 +14,9 @@ COPY atlas_topo_net /app/atlas_topo_net
 COPY compliance /app/compliance
 COPY configs /app/configs
 COPY data /app/data
+COPY open_reader_v5_mit.py /app/open_reader_v5_mit.py
 COPY predict_volume.py /app/predict_volume.py
+COPY tools /app/tools
 COPY tests /app/tests
 
 ENTRYPOINT ["python", "/app/predict_volume.py"]

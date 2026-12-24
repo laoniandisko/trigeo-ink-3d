@@ -17,6 +17,7 @@ MANIFEST_DIR = ROOT / "compliance/manifests"
 FORBIDDEN_EVAL_SCROLLS = {
     "PHerc1447", "PHerc0814", "PHerc0009B",
     "PHerc0211", "PHerc0358", "PHerc1218", "PHerc0191", "PHerc0813",
+    "PHerc0846A",
 }
 
 
@@ -94,7 +95,7 @@ def test_crop_size_within_2p5mm_rule_all_gp_scrolls():
 
 def test_zero_private_v28_weights_and_standalone_imports():
     forbidden_tokens = ("v2p8_weights", "argus_peel_v7", "reader_v3_peel_v7", "sf3_ckpt", "sign_head_sf3", "reader-v5.pt")
-    check_files = list((ROOT / "atlas_ink_3d").rglob("*.py")) + [ROOT / "predict_volume.py"]
+    check_files = list((ROOT / "atlas_ink_3d").rglob("*.py")) + list((ROOT / "tools").rglob("*.py")) + [ROOT / "predict_volume.py", ROOT / "open_reader_v5_mit.py"]
     for py_path in check_files:
         src = py_path.read_text(encoding="utf-8")
         tree = ast.parse(src)
@@ -124,3 +125,81 @@ def test_v2_config_and_vol3d_mit_architecture():
     assert lg.shape == (1, 1, 32, 32)
     assert dz.shape == (1, 1, 32, 32)
     assert pol.shape == (1,)
+
+
+def test_v3_dual_physics_and_open_reader_mit_architectures():
+    import torch
+    from atlas_ink_3d.models.dual_physics_v5_mit import DualPhysicsReaderV5MIT
+    from atlas_ink_3d.models.ssr_restorer import UNet3DRestorer, build_input
+
+    # 1. OpenReaderV5-MIT (1-ch universal MIT replacement for CC-BY-NC Reader V5)
+    m1 = DualPhysicsReaderV5MIT(in_ch=1, widths=(8, 16, 32, 64, 96, 128)).eval()
+    with torch.no_grad():
+        lg1, dz1, pol1 = m1(torch.zeros((1, 1, 21, 32, 32)))
+    assert lg1.shape == (1, 1, 32, 32)
+    assert dz1.shape == (1, 1, 32, 32)
+    assert pol1.shape == (1,)
+
+    # 2. DualPhysicsReaderV5-MIT (2-ch [Native CT, SSR CT] + Physics-Gating Stem + Fiber-Polarity Head)
+    m2 = DualPhysicsReaderV5MIT(in_ch=2, widths=(8, 16, 32, 64, 96, 128)).eval()
+    with torch.no_grad():
+        lg2, dz2, pol2 = m2(torch.zeros((1, 2, 21, 32, 32)))
+    assert lg2.shape == (1, 1, 32, 32)
+    assert dz2.shape == (1, 1, 32, 32)
+    assert pol2.shape == (1,)
+
+    # 3. Pure-local MIT SSR Fresnel Deconvolution restorer
+    ssr = UNet3DRestorer(in_ch=2, base_ch=8, scale=2).eval()
+    with torch.no_grad():
+        inp = build_input(torch.zeros((16, 16, 16)), use_dog=True)[None]
+        out = ssr(inp)
+    assert out.shape == (1, 1, 32, 32, 32)
+
+
+def test_v3_zero_leak_manifest_and_config():
+    import csv
+    from compliance.firewall import ComplianceFirewall
+
+    # 1. Audit v3 zero-leak training corpus (ZERO PHerc0841, PHerc0846A, GP eval holdouts + firewall Z-range checks!)
+    fw = ComplianceFirewall(GP_VOLS)
+    gp = json.loads(GP_VOLS.read_text(encoding="utf-8"))["volumes"]
+    csv_v3 = ROOT / "compliance/training_regions_v3_zeroleak.csv"
+    assert csv_v3.exists(), "Missing compliance/training_regions_v3_zeroleak.csv"
+    with csv_v3.open("r", encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+    assert len(rows) == 488
+    forbidden_v3 = FORBIDDEN_EVAL_SCROLLS | {"PHerc0841"}
+    gp_checked = 0
+    for row in rows:
+        sc = row["scroll"]
+        assert sc not in forbidden_v3, f"V3 zero-leak violation: {sc} in {row}"
+        assert "0841" not in json.dumps(row).lower(), f"0841 token in {row}"
+        assert "0846a" not in json.dumps(row).lower(), f"0846a token in {row}"
+        assert "w044" not in json.dumps(row).lower(), f"w044 token in {row}"
+        if sc in gp:
+            z0, z1 = int(row["z_min"]), int(row["z_max"])
+            marg = int(row["margin_below_reserved_vox"])
+            assert marg >= 1742, f"Insufficient GP Z safety margin ({marg}) on {row}"
+            fw.check_region(sc, gp[sc]["volume_id"], (z0, z1), mode="train", dataset_tag="pytest_v3_csv")
+            if sc == "PHerc0800":
+                assert not (9600 <= z0 <= 11200), f"PHerc0800_blank overlap: {row}"
+            gp_checked += 1
+    assert gp_checked == 132, f"Expected 132 GP hard-neg rows checked, got {gp_checked}"
+
+    # 2. Audit configs/trigeo_ink_3d_v3.json schema & normalized weights
+    cfg = json.loads((ROOT / "configs/trigeo_ink_3d_v3.json").read_text(encoding="utf-8"))
+    assert cfg["license"] == "MIT"
+    assert cfg["hf_repo"] == "LeeXiangNO1/trigeo-ink-3d"
+    assert cfg["auto_orient_polarity"] is True
+    assert abs(sum(cfg["trigeo_v3_weights"].values()) - 1.0) < 1e-6
+    assert abs(sum(r["weight"] for r in cfg["native_readers"]) - 1.0) < 1e-6
+    assert abs(sum(r["weight"] for r in cfg["readers"]) - 1.0) < 1e-6
+    assert cfg["ssr_tile"] == 132
+
+    # 3. Verify v3_engine parses cleanly and exposes TriGeoInk3Dv3Predictor + requirements include einops & Pillow
+    tree = ast.parse((ROOT / "atlas_ink_3d/v3_engine.py").read_text(encoding="utf-8"))
+    cls_names = {n.name for n in ast.walk(tree) if isinstance(n, ast.ClassDef)}
+    assert "TriGeoInk3Dv3Predictor" in cls_names
+    req_txt = (ROOT / "requirements.txt").read_text(encoding="utf-8").lower()
+    assert "einops" in req_txt and "pillow" in req_txt
+

@@ -1,0 +1,94 @@
+{
+  "tag": "TriGeoInk3D_v3_AutoOrient_ON",
+  "mean": {
+    "at_surface": 0.7154,
+    "maximum": 0.7109,
+    "blank_called_ink_at_80": 0.532
+  },
+  "sheets": {
+    "PHerc0846A_20260921094413": {
+      "points": 40000,
+      "at_surface": 0.5914,
+      "maximum": 0.6103,
+      "blank_called_ink_at_80": 0.9712,
+      "tiles": [
+        0.787,
+        0.068,
+        0.696,
+        0.811
+      ]
+    },
+    "PHerc0846A_20261012065813": {
+      "points": 40000,
+      "at_surface": 0.87,
+      "maximum": 0.8641,
+      "blank_called_ink_at_80": 0.1362,
+      "tiles": [
+        0.989,
+        0.783,
+        0.841,
+        0.984
+      ]
+    },
+    "PHerc0846A_20261012065817": {
+      "points": 40000,
+      "at_surface": 0.8622,
+      "maximum": 0.8694,
+      "blank_called_ink_at_80": 0.1925,
+      "tiles": [
+        0.842,
+        0.982,
+        0.997,
+        0.851
+      ]
+    },
+    "PHerc0846A_20261012065819": {
+      "points": 40000,
+      "at_surface": 0.582,
+      "maximum": 0.6252,
+      "blank_called_ink_at_80": 0.769,
+      "tiles": [
+        0.461,
+        0.658,
+        0.851,
+        0.256
+      ]
+    },
+    "PHerc0846A_20261012065821": {
+      "points": 40000,
+      "at_surface": 0.781,
+      "maximum": 0.7294,
+      "blank_called_ink_at_80": 0.3453,
+      "tiles": [
+        0.685,
+        0.538,
+        0.892,
+        0.959
+      ]
+    },
+    "PHerc0846A_20261012065823": {
+      "points": 40000,
+      "at_surface": 0.6265,
+      "maximum": 0.618,
+      "blank_called_ink_at_80": 0.9075,
+      "tiles": [
+        0.563,
+        0.194,
+        0.795,
+        0.995
+      ]
+    },
+    "PHerc0846A_20261012073244": {
+      "points": 40000,
+      "at_surface": 0.6949,
+      "maximum": 0.6596,
+      "blank_called_ink_at_80": 0.4023,
+      "tiles": [
+        0.563,
+        0.83,
+        0.911,
+        0.866
+      ]
+    }
+  }
+}

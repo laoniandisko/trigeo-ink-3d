@@ -1,66 +1,90 @@
-[
-  {
-    "file": "weights/wsm_v2_ckpt_025000.pt (upstream HF auto-download)",
-    "role": "Stage-1 winding surface band/normal/phase",
-    "size_mb": 1126.22,
-    "sha256": "c10f3599a2602764fd7ac61dd05076caa25ef7d4b5e4e6987d2603e524e3e83e",
-    "license": "MIT",
-    "upstream": "scrollprize/winding_surface_model_v2"
-  },
-  {
-    "file": "weights/atlas_topo_net_v1.safetensors",
-    "role": "Stage-1 surgical dropout rescue & valley carving",
-    "size_mb": 176.65,
-    "sha256": "0a34f1ab9d6076b3508b2ef7a141a43741ab144ebb27d256346a6a2f8cc805ac",
-    "license": "MIT",
-    "upstream": "LeeXiangNO1/atlas-topo-net"
-  },
-  {
-    "file": "weights/readers/m6_raw.pth",
-    "role": "Stage-2 2.5D ink reader (m6_raw)",
-    "size_mb": 131.95,
-    "sha256": "586d06892d9967f86d78ca45d57f648c519e1f26cc1139633032d21ff03839b7",
-    "license": "MIT",
-    "upstream": "evilaliv3/rectina (m6/ckpt_020000.pth, unmodified MIT)"
-  },
-  {
-    "file": "weights/readers/w2_m4pu_ep02.pth",
-    "role": "Stage-2 2.5D ink reader (w2_m4pu_ep02)",
-    "size_mb": 260.26,
-    "sha256": "5165b339a980c9ed3d387248a7af6bc89a13f7e2ba1057181608befcdace6367",
-    "license": "MIT",
-    "upstream": "Fine-tuned from evilaliv3/rectina (m4) on 533 compliant Wave-2 peel-parity shards"
-  },
-  {
-    "file": "weights/readers/w2_arg_ep02.pth",
-    "role": "Stage-2 2.5D ink reader (w2_arg_ep02)",
-    "size_mb": 260.26,
-    "sha256": "0940d169c2890662e1841438c0f5755e32fef3077463bef4d3792982c2531d47",
-    "license": "MIT",
-    "upstream": "Fine-tuned from ruiconte/argus-v3 on 533 compliant Wave-2 peel-parity shards"
-  },
-  {
-    "file": "weights/readers/w2_rv3_ep08.pth",
-    "role": "Stage-2 2.5D ink reader (w2_rv3_ep08)",
-    "size_mb": 260.26,
-    "sha256": "a509e8774a036e8f3f78561c0489649c946b198b4fd7206ccb352e17ca702aaf",
-    "license": "MIT",
-    "upstream": "Fine-tuned from domenicor046/reader-v3 on 533 compliant Wave-2 peel-parity shards"
-  },
-  {
-    "file": "weights/readers/w2_v4pu_ep04.pth",
-    "role": "Stage-2 2.5D ink reader (w2_v4pu_ep04)",
-    "size_mb": 260.26,
-    "sha256": "d76595c19ea087528c3a2de5975a9f73980ff684a5e3dd8f0d5af583912c0549",
-    "license": "MIT",
-    "upstream": "Fine-tuned from domenicor046/reader-v4 on 533 compliant Wave-2 peel-parity shards"
-  },
-  {
-    "file": "weights/readers/atlas_reader_v5_mit_v2.pth",
-    "role": "Stage-2 21-layer 3D Volumetric Auto-Focus ink reader (AtlasReaderV5-MIT v2)",
-    "size_mb": 116.16,
-    "sha256": "716859b78d3e204eb0e5a21aec898a03c0aaa52223c6c932df18f91c939b8e17",
-    "license": "MIT",
-    "upstream": "Trained 100% from scratch on 533 compliant 21-layer shards using MIT VolumetricReader+AutoFocus architecture (adapted from DomRusso2/reader-v5, zero CC-BY-NC weights)"
+{
+  "release": "TriGeoInk3D v3 (100% Zero-Leak MIT)",
+  "hf_repo": "LeeXiangNO1/trigeo-ink-3d",
+  "weights": {
+    "weights/v3/ssr_r7_clean.pt": {
+      "size_bytes": 13226949,
+      "sha256": "2cdfd842bde31f16aaab94a5ee3916645ef725c999db2ad88af2f6fbecd21f84",
+      "license": "MIT",
+      "provenance": "JasonW25/Scroll-Super-Resolution (unmodified non-GP Fresnel deconvolution)"
+    },
+    "weights/v3/dual_physics_reader_v5_mit_2ch.pth": {
+      "size_bytes": 252951771,
+      "sha256": "ce7c6446766ef4c27585e151e279c7cb6b09d8664f13a99ffcfcc3a9d3dbf162",
+      "license": "MIT",
+      "provenance": "Trained 100% from scratch on 488 zero-leak shards (MIT DomRusso2/reader-v5 + Physics-Gating Stem)"
+    },
+    "weights/v3/open_reader_v5_mit_1ch.pth": {
+      "size_bytes": 116155970,
+      "sha256": "5b61239cb271ea3ff432271b06a773eca8a762426f08724adaa400b6a1f98bc1",
+      "license": "MIT",
+      "provenance": "Trained 100% from scratch on 488 zero-leak shards (MIT DomRusso2/reader-v5 1-ch drop-in replacement)"
+    },
+    "weights/v3/native/w2zl_m4pu_ep02.pth": {
+      "size_bytes": 272901963,
+      "sha256": "d51775cdea3dda61ff830b55504341133bda10de163c0021e5262a058ca0cd8b",
+      "license": "MIT",
+      "provenance": "Zero-0841 peel-parity fine-tune of evilaliv3/rectina M4 (488 shards)"
+    },
+    "weights/v3/native/w2zl_v4pu_ep04.pth": {
+      "size_bytes": 272907083,
+      "sha256": "a66e6c3d7515311dbc059ff65535f9a5b956bc751995d4c2869ba268a488a1af",
+      "license": "MIT",
+      "provenance": "Zero-0841 peel-parity fine-tune of domenicor046/reader-v4 (488 shards)"
+    },
+    "weights/v3/native/w2zl_rv3_ep08.pth": {
+      "size_bytes": 272903435,
+      "sha256": "ba86edca09c9e80680727e829819ba4d3a6996301828c56af23135789a1edbe7",
+      "license": "MIT",
+      "provenance": "Zero-0841 peel-parity fine-tune of domenicor046/reader-v3 (488 shards)"
+    },
+    "weights/v3/native/w2zl_arg_ep02.pth": {
+      "size_bytes": 272903499,
+      "sha256": "711437f9fb5b1d6343430bb0464a27b6a50666da0d699ae36324020886d25a96",
+      "license": "MIT",
+      "provenance": "Zero-0841 peel-parity fine-tune of ruiconte/argus-v3 (488 shards)"
+    },
+    "weights/v3/ssr/m6_kd_soup.pth": {
+      "size_bytes": 272879693,
+      "sha256": "c9060dca9c0281716a9468eb165007a270b09c1182800ccf7e402ab223e52194",
+      "license": "MIT",
+      "provenance": "Zero-0841 SSR WiSE-FT/Self-KD soup of evilaliv3/rectina M6 (488 shards)"
+    },
+    "weights/v3/ssr/m4_kd_soup.pth": {
+      "size_bytes": 272902605,
+      "sha256": "72b8f248717da7f3b42671b0a7c8eb1c43d3db4e364e698df6864208d95a78dd",
+      "license": "MIT",
+      "provenance": "Zero-0841 SSR WiSE-FT/Self-KD soup of evilaliv3/rectina M4 (488 shards)"
+    },
+    "weights/v3/ssr/w3_v4_soup.pth": {
+      "size_bytes": 272907789,
+      "sha256": "fe1f7f44ccec88f601599df0adab7dd1963a616d83243799f9a56aff0a0efc21",
+      "license": "MIT",
+      "provenance": "Zero-0841 SSR WiSE-FT soup of domenicor046/reader-v4 (488 shards)"
+    },
+    "weights/v3/ssr/w3_rv3_soup.pth": {
+      "size_bytes": 272904655,
+      "sha256": "00789c22e28845df60bc849a817a0c8b0f41415678965212d6a033780a84e47c",
+      "license": "MIT",
+      "provenance": "Zero-0841 SSR WiSE-FT soup of domenicor046/reader-v3 (488 shards)"
+    },
+    "weights/v3/ssr/w3_arg_soup.pth": {
+      "size_bytes": 272904719,
+      "sha256": "c5967bf422481fa9fd2569fec3fc930eec9d2050d3a1632bf4d36e3cda9495e9",
+      "license": "MIT",
+      "provenance": "Zero-0841 SSR WiSE-FT soup of ruiconte/argus-v3 (488 shards)"
+    },
+    "weights/readers/m6_raw.pth": {
+      "size_bytes": 138357833,
+      "sha256": "586d06892d9967f86d78ca45d57f648c519e1f26cc1139633032d21ff03839b7",
+      "license": "MIT",
+      "provenance": "Unmodified MIT evilaliv3/rectina M6"
+    },
+    "weights/atlas_topo_net_v1.safetensors": {
+      "size_bytes": 185232732,
+      "sha256": "0a34f1ab9d6076b3508b2ef7a141a43741ab144ebb27d256346a6a2f8cc805ac",
+      "license": "MIT",
+      "provenance": "MIT AtlasTopoNet v1.0 (LeeXiangNO1/atlas-topo-net)"
+    }
   }
-]
+}

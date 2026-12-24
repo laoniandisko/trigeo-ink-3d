@@ -1,26 +1,22 @@
-"""TriGeoInk3D v2 Production CLI: Pure-Local (<=2.50mm) Zero-Mesh Tri-Geometry + 3D Auto-Focus Ink Predictor.
+"""TriGeoInk3D v3 Production CLI: Pure-Local (<=2.50mm) Zero-Mesh Dual-Physics + Fiber-Polarity 3D Ink Predictor.
 
 100% Compliant with the Vesuvius Challenge $150,000 3D Ink Detection Prize:
   - Pure local function on 256^3 crops (2.21 mm at 8.64 um, 2.40 mm at 9.36 um — strictly <= 2.50 mm).
-  - ZERO external meshes, ZERO precomputed segmentations, identical weights across all scrolls.
-  - Supports Exception 1 (`--umbilicus scroll_umbilicus.json`) with pure-local CT polarity fallback.
+  - ZERO external meshes, ZERO precomputed segmentations, identical MIT weights across all scrolls.
+  - Supports Exception 1 (`--umbilicus scroll_umbilicus.json`) with Fiber-Polarity Self-Orientation in compressed zones.
   - Supports Exception 2 (50% overlapping 3D cosine Hann window tile blending).
-  - Supports three geometry modes (`--mode trigeo | dual | peel`):
-      * `trigeo` (v2 flagship default): 45% Surgical 6-Model Peel (5 Planar + MIT 3D VolumetricReader)
-        + 30% Neural-Q-0.20 Dense WLS Foliation (step=2, 4-way D2 TTA, shift_w=-0.5)
-        + 25% CT+Band Dense WLS Foliation (step=3) -> 0.8402 ROC / 0.8370 PR on Blind Lockbox 12, 0.0000% Blank FP!
-      * `dual` (fast 2-branch v2): 50% Surgical 6-Model Peel + 50% Neural-Q-0.20 Dense WLS Foliation
-        -> 0.8833 Legacy / 0.8381 Lockbox 12, 0.0000% Blank FP!
-      * `peel` (v1 / 6-model surgical peel only): 0.8864 Legacy / 0.8122 Lockbox 12, bleed35=0.763, 0.0000% Blank FP!
-  - Outputs judge-ready OME-NGFF v0.4 `uint8` Zarr v2 (`[0..255]`, `128^3` Blosc-zstd chunks).
+  - Default v3 config (`configs/trigeo_ink_3d_v3.json`): Dual-Physics [Native CT, SSR r7_clean CT] + DualPhysicsReaderV5-MIT
+    + Fiber-Polarity Self-Orientation -> 0.7154 PHerc0846A, 0.8755/0.8783 zero-leak PHerc0841, 0.8432 Blind Lockbox 12, 0.0000% Blank FP!
+  - Legacy v2 configs (`configs/trigeo_ink_3d_v2.json`) remain supported via `--mode trigeo | dual | peel`.
+  - Outputs judge- & VC3D-ready OME-NGFF v0.4 `uint8` Zarr v2 (`[0..255]`, `128^3` Blosc-zstd chunks, world translation origin).
 
 Example:
   python predict_volume.py \
     --input-zarr https://vesuvius-challenge-open-data.s3.us-east-1.amazonaws.com/PHerc1447/volumes/20250521151220-8.640um-1.2m-116keV-masked.zarr \
-    --umbilicus data/umbilicus/PHerc1447.json \
-    --config configs/trigeo_ink_3d_v2.json \
+    --umbilicus data/umbilicus/PHerc1447_umbilicus.json \
+    --config configs/trigeo_ink_3d_v3.json \
     --z-range 11264 11776 --y-range 3584 4096 --x-range 3584 4096 \
-    --output-zarr outputs/PHerc1447_v2_ink.zarr
+    --output-zarr outputs/PHerc1447_v3_ink.zarr
 """
 from __future__ import annotations
 
@@ -108,7 +104,7 @@ def _resolve_weight_path(rel_or_abs: str | Path, hf_repo: str) -> Path:
         p = ROOT / p
     if not p.exists():
         from huggingface_hub import hf_hub_download
-        p = Path(hf_hub_download(hf_repo, str(rel_or_abs)))
+        p = Path(hf_hub_download(hf_repo, str(rel_or_abs).replace("\\", "/")))
     return p
 
 
@@ -319,26 +315,32 @@ class TriGeoInk3DPredictor:
 AtlasInk3DPredictor = TriGeoInk3DPredictor
 
 
-def write_ome_ngff_zarr_v2(out_path: Path, vol_u8: np.ndarray, voxel_size_um: float = 9.0) -> None:
-    """Write judge-ready OME-NGFF v0.4 uint8 Zarr v2 (`0` full-res + `1` 2x overview)."""
+def write_ome_ngff_zarr_v2(
+    out_path: Path,
+    vol_u8: np.ndarray,
+    voxel_size_um: float = 9.0,
+    origin_zyx: tuple[int, int, int] = (0, 0, 0),
+) -> None:
+    """Write judge- & VC3D-ready OME-NGFF v0.4 uint8 Zarr v2 (`0` full-res + `1` 2x overview + world translation)."""
     out_path.parent.mkdir(parents=True, exist_ok=True)
     root = zarr.open_group(str(out_path), mode="w")
     comp = Blosc(cname="zstd", clevel=3, shuffle=Blosc.BITSHUFFLE)
-    root.create_dataset("0", data=vol_u8, chunks=(128, 128, 128), compressor=comp, dtype="uint8", overwrite=True)
+    root.create_dataset("0", data=vol_u8, chunks=(128, 128, 128), compressor=comp, dtype="uint8", overwrite=True, write_empty_chunks=False)
+    trans_um = [float(c) * float(voxel_size_um) for c in origin_zyx]
     d2, h2, w2 = vol_u8.shape[0] // 2, vol_u8.shape[1] // 2, vol_u8.shape[2] // 2
     if d2 >= 16 and h2 >= 16 and w2 >= 16:
         sub = vol_u8[: d2 * 2, : h2 * 2, : w2 * 2].reshape(d2, 2, h2, 2, w2, 2).max(axis=(1, 3, 5))
-        root.create_dataset("1", data=sub, chunks=(128, 128, 128), compressor=comp, dtype="uint8", overwrite=True)
+        root.create_dataset("1", data=sub, chunks=(128, 128, 128), compressor=comp, dtype="uint8", overwrite=True, write_empty_chunks=False)
         datasets = [
-            {"path": "0", "coordinateTransformations": [{"type": "scale", "scale": [voxel_size_um] * 3}]},
-            {"path": "1", "coordinateTransformations": [{"type": "scale", "scale": [voxel_size_um * 2.0] * 3}]},
+            {"path": "0", "coordinateTransformations": [{"type": "scale", "scale": [voxel_size_um] * 3}, {"type": "translation", "translation": trans_um}]},
+            {"path": "1", "coordinateTransformations": [{"type": "scale", "scale": [voxel_size_um * 2.0] * 3}, {"type": "translation", "translation": trans_um}]},
         ]
     else:
-        datasets = [{"path": "0", "coordinateTransformations": [{"type": "scale", "scale": [voxel_size_um] * 3}]}]
+        datasets = [{"path": "0", "coordinateTransformations": [{"type": "scale", "scale": [voxel_size_um] * 3}, {"type": "translation", "translation": trans_um}]}]
 
     root.attrs["multiscales"] = [{
         "version": "0.4",
-        "name": "trigeo_ink_3d_v2",
+        "name": "trigeo_ink_3d_v3",
         "axes": [
             {"name": "z", "type": "space", "unit": "micrometer"},
             {"name": "y", "type": "space", "unit": "micrometer"},
@@ -346,13 +348,15 @@ def write_ome_ngff_zarr_v2(out_path: Path, vol_u8: np.ndarray, voxel_size_um: fl
         ],
         "datasets": datasets,
     }]
+    root.attrs["trigeo_v3_origin_zyx"] = [int(c) for c in origin_zyx]
+    root.attrs["license"] = "MIT"
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="TriGeoInk3D v2 Pure-Local (<=2.50mm) Zero-Mesh 3D Ink Predictor")
+    ap = argparse.ArgumentParser(description="TriGeoInk3D v3 Pure-Local (<=2.50mm) Zero-Mesh Dual-Physics 3D Ink Predictor")
     ap.add_argument("--input-zarr", type=str, required=True)
     ap.add_argument("--output-zarr", type=Path, required=True)
-    ap.add_argument("--config", type=Path, default=ROOT / "configs/trigeo_ink_3d_v2.json")
+    ap.add_argument("--config", type=Path, default=ROOT / "configs/trigeo_ink_3d_v3.json")
     ap.add_argument("--mode", type=str, default=None, choices=["peel", "dual", "trigeo"], help="Override geometry mode")
     ap.add_argument("--umbilicus", type=Path, default=None, help="Optional Exception 1 scroll umbilicus JSON")
     ap.add_argument("--z-range", type=int, nargs=2, required=True)
@@ -368,7 +372,19 @@ def main() -> None:
     device = torch.device("cuda:0" if torch.cuda.is_available() else "cpu")
     cfg = json.loads(args.config.read_text(encoding="utf-8"))
     umb = load_umbilicus_json(args.umbilicus)
-    predictor = TriGeoInk3DPredictor(cfg, device=device, mode_override=args.mode)
+    if cfg.get("ssr_ckpt"):
+        if args.mode not in (None, "trigeo"):
+            raise ValueError(
+                f"Config '{args.config.name}' is a TriGeoInk3D v3 dual-physics config; "
+                f"--mode '{args.mode}' is only supported for legacy v2 configs (configs/trigeo_ink_3d_v2.json)."
+            )
+        from atlas_ink_3d.v3_engine import TriGeoInk3Dv3Predictor
+
+        predictor = TriGeoInk3Dv3Predictor(cfg, device=device)
+        mode_tag = "v3_dual_physics"
+    else:
+        predictor = TriGeoInk3DPredictor(cfg, device=device, mode_override=args.mode)
+        mode_tag = predictor.geometry_mode
 
     if args.input_zarr.startswith(("http://", "https://")):
         store = SparseCachedHTTPStore(args.input_zarr, cache_dir=args.cache_dir)
@@ -382,7 +398,7 @@ def main() -> None:
     y0, y1 = args.y_range
     x0, x1 = args.x_range
     D, H, W = z1 - z0, y1 - y0, x1 - x0
-    print(f"[TriGeoInk3D v2 | mode={predictor.geometry_mode}] Predicting ROI z=[{z0},{z1}) y=[{y0},{y1}) x=[{x0},{x1}) ({D}x{H}x{W}) on {device}", flush=True)
+    print(f"[TriGeoInk3D | mode={mode_tag}] Predicting ROI z=[{z0},{z1}) y=[{y0},{y1}) x=[{x0},{x1}) ({D}x{H}x{W}) on {device}", flush=True)
 
     roi_ct = np.asarray(arr[z0:z1, y0:y1, x0:x1], dtype=np.float32)
     stride = max(32, int(round(SIDE * (1.0 - float(args.overlap)))))
@@ -414,8 +430,9 @@ def main() -> None:
 
     prob_roi = np.clip(acc / np.maximum(wsum, 1e-6), 0.0, 1.0)
     vol_u8 = np.rint(prob_roi * 255.0).astype(np.uint8)
-    write_ome_ngff_zarr_v2(args.output_zarr, vol_u8, voxel_size_um=args.voxel_um)
-    print(f"[TriGeoInk3D v2] Saved OME-NGFF Zarr v2 -> {args.output_zarr} (max={prob_roi.max():.3f}, >0.35={(prob_roi>0.35).mean()*100:.3f}%) in {time.time()-t0:.1f}s", flush=True)
+    roi_origin = (int(args.global_offset[0]) + z0, int(args.global_offset[1]) + y0, int(args.global_offset[2]) + x0)
+    write_ome_ngff_zarr_v2(args.output_zarr, vol_u8, voxel_size_um=args.voxel_um, origin_zyx=roi_origin)
+    print(f"[TriGeoInk3D | mode={mode_tag}] Saved OME-NGFF Zarr v2 -> {args.output_zarr} (max={prob_roi.max():.3f}, >0.35={(prob_roi>0.35).mean()*100:.3f}%) in {time.time()-t0:.1f}s", flush=True)
 
 
 if __name__ == "__main__":

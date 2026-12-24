@@ -1,96 +1,100 @@
-# TriGeoInk3D — Complete Training Data Provenance & 3D Ink Detection Prize Compliance Audit
+# TriGeoInk3D v3 — Complete Training Data Provenance & Zero-Leak Compliance Audit
 
-**Target Competition:** Vesuvius Challenge $150,000 3D Ink Detection Prize (Deadline: January 10, 2027, 11:59pm PT)  
-**License:** MIT  
-**Audit Status:** `0` Reserved GP Top-1/3 Violations · `0` Secondary-Scan Violations · `0` Eval Holdout Leaks · `0` Private Third-Party Weights
+**Target Competitions:**
+- **Vesuvius Challenge December 2026 Monthly Progress Prize** (Dual-Track: Massive Method + Massive Infrastructure Contribution)
+- **Vesuvius Challenge $150,000 3D Ink Detection Prize** (Deadline: January 10, 2027, 11:59pm PT)
+
+**License:** 100% MIT (Zero CC-BY-NC weights, zero private third-party checkpoints)  
+**Audit Status:** `0` Reserved GP Top-1/3 Violations · `0` Secondary-Scan Violations · `0` `PHerc0841` Leaks · `0` `PHerc0846A` Leaks · `0` GP Eval Holdout Leaks
 
 ---
 
-## 1. Strict Rule Compliance Summary
+## 1. Critical v3 Cleanroom Zero-Leak Audit (`488` Audited Shards — ZERO `PHerc0841`, ZERO `PHerc0846A`)
 
-| Rule Requirement | TriGeoInk3D Implementation & Verification |
+During our pre-release audit for the official **`PHerc0841` (`villa#2877`)** and **`PHerc0846A`** leaderboards, we noticed that our earlier `v2` 533-shard corpus (`compliance/training_regions.csv`) included `45` non-GP shards from `PHerc0841` (`0841_ag1`, `0841_ag2`). While `PHerc0841` is a non-GP scroll allowed under the $150k GP rules, keeping `PHerc0841` shards in training would have compromised zero-shot fairness on the official `PHerc0841` (`villa#2877`) community leaderboard.
+
+Therefore, for **`TriGeoInk3D v3`**, **`DualPhysicsReaderV5-MIT` (2-ch)**, and **`OpenReaderV5-MIT` (1-ch)**, we executed a **full cleanroom retrain**:
+1. Built [`compliance/training_regions_v3_zeroleak.csv`](compliance/training_regions_v3_zeroleak.csv) (`488` shards = `533 - 45`), strictly dropping every single `PHerc0841` shard (`0` `PHerc0841` pixels, `0` `PHerc0846A` pixels, `0` `PHerc0358` pixels, `0` GP eval holdout pixels), with explicit per-row `z_min`, `z_max`, `gp_reserved_z_start`, and `margin_below_reserved_vox` columns (`>= 1,742` voxels below reserved top-1/3 Z on all 132 GP hard-negative shards).
+   - *(Legacy Note: `compliance/training_regions.csv` is retained solely as the historical audit log for `TriGeoInk3D v1/v2` — `605` rows = `533` v2 Stage-2 shards including `45` `PHerc0841` + `72` v1/v2 Stage-3 refiner ablation cubes including `19` `PHerc0841` = `64` total `PHerc0841` rows. It is **NEVER** used for any `TriGeoInk3D v3`, `DualPhysicsReaderV5-MIT`, or `OpenReaderV5-MIT` weight!)*
+2. Retrained **ALL FOUR** Native Wave-2 Peel-Parity planar readers (`w2zl_m4pu_ep02`, `w2zl_v4pu_ep04`, `w2zl_rv3_ep08`, `w2zl_arg_ep02`), **ALL FIVE** Dual-Domain SSR WiSE-FT/Self-KD planar readers (`m6_kd_soup`, `m4_kd_soup`, `w3_v4_soup`, `w3_rv3_soup`, `w3_arg_soup`), **100% from-scratch `DualPhysicsReaderV5-MIT` (2-ch)**, and **100% from-scratch `OpenReaderV5-MIT` (1-ch)** exclusively on those `488` zero-leak shards.
+3. Enforced this automatically via `tests/test_compliance_and_locality.py::test_v3_zero_leak_manifest_and_config`.
+
+---
+
+## 2. Strict Rule Compliance Summary ($150,000 3D Ink Detection Prize)
+
+| Rule Requirement | TriGeoInk3D v3 Implementation & Verification |
 |---|---|
-| **Pure local function `<= 2.50 mm`** | Single-crop inference strictly operates on `256³` cubes (`2.21 mm` at `8.64 µm`; `2.40 mm` at `9.362 µm` — strictly `<= 2.50 mm` on all 13 GP scrolls). All three geometry branches (`peel_6m`, `dense_neural_s2`, `dense_ctband_s3`) execute strictly inside the isolated `256³` input crop. Verified by exterior-mutation invariance test (`u8_diff = 0`) and automated `pytest`. |
-| **Zero external meshes / precomputed segmentations** | Stage 1 builds both sub-voxel peeled sheets (`WSM-v2 + AtlasTopoNet v1.0`) and non-crossing WLS dense foliations purely inside each `256³` crop. No global `.tifxyz` or `.obj` meshes are ever read at inference. |
-| **Exception 1 (Umbilicus files)** | Optional `--umbilicus <scroll>_umbilicus.json` (confirmed allowed by organizer Paul, Dec 21, 2026) resolves global recto/verso polarity deterministically without verso-flip heuristics; includes pure-local CT gradient fallback when omitted. |
+| **Pure local function `<= 2.50 mm`** | Single-crop inference strictly operates on isolated `256³` cubes (`2.21 mm` at `8.64 µm`; `2.40 mm` at `9.362 µm` — strictly `<= 2.50 mm` on all 13 GP scrolls). Pure-local SSR Fresnel deconvolution (`ssr_tile=132, overlap=8`), Dual-Physics Peel (`WSM-v2 + AtlasTopoNet v1.0`), Fiber-Polarity Self-Orientation, and Neural-Q WLS Foliation all run strictly inside the isolated `256³` crop. Verified by exterior-mutation locality proof (`max |u8_diff| = 0`). |
+| **Zero external meshes / precomputed segmentations** | All surface peeling and dense foliations are computed locally inside each `256³` crop. Zero `.tifxyz` or `.obj` meshes are ever read at inference. |
+| **Exception 1 (Umbilicus files)** | Optional `--umbilicus <scroll>_umbilicus.json` (confirmed allowed by organizer Paul, Dec 21, 2026) provides an initial radial prior; inside crushed/grazing scroll zones (`|n · r_umb| < 0.28`), **Fiber-Polarity Self-Orientation** resolves recto/verso orientation purely from local 3D papyrus CT inside the `256³` crop. |
 | **Exception 2 (Overlapping tile blending)** | Standard 50% overlapping 3D cosine Hann window blending across `256³` tiles. |
-| **Zero training in reserved top-1/3 Z of 13 GP scrolls** | Hard-enforced by `compliance/firewall.py` (`>= 256` voxel safety margin below `floor(2*Z/3)` on all 13 GP volumes in `compliance/gp_volumes.json`). Actual margin used in lower-2/3 hard-negative harvesting is `>= 1,698` voxels. |
+| **Zero training in reserved top-1/3 Z of 13 GP scrolls** | Hard-enforced by `compliance/firewall.py` (`>= 256` voxel safety margin below `floor(2*Z/3)` on all 13 GP volumes in `compliance/gp_volumes.json`). Actual minimum margin across all 132 lower-2/3 blank hard-negative shards is **`>= 1,742` voxels** (`PHerc0800: 1,742`, `PHerc0268: 2,032`, `PHerc0257: 2,525`, `PHerc0125: 4,037`), verified automatically by `pytest`. |
 | **Zero secondary scans of GP scrolls** | No secondary/high-res scan of any GP scroll (e.g., `PHerc1203 2.403 µm`) is ever accessed. |
-| **Identical weights across all scrolls** | One fixed 6-model multi-family ensemble (`configs/trigeo_ink_3d_v2.json`: 5 Planar 2.5D lineages + 1 from-scratch 3D Volumetric Auto-Focus reader) used identically across all scrolls, energies (`111–116 keV`), and resolutions (`8.64–9.362 µm`). |
-| **Zero private or CC-BY-NC third-party weights** | Every foundation checkpoint is an officially cleared MIT/Vesuvius public release (`WSM-v2`, `AtlasTopoNet v1.0`, `Rectina M6/M4`, `argus-v3`, `reader-v3`, `reader-v4`). `AtlasReaderV5-MIT v2` uses Domenico Russo's MIT network architecture (`DomRusso2/reader-v5`) trained **100% from scratch** on our 533 compliant 21-layer shards — **zero CC-BY-NC `reader-v5` weights, `sf3`, or `v2.8` fine-tuned checkpoints are ever downloaded, loaded, distilled from, or shipped.** |
+| **Identical weights across all scrolls** | One fixed 100% MIT config (`configs/trigeo_ink_3d_v3.json`) used identically across `PHerc0846A`, `PHerc0841`, `PHerc1447`, `PHerc0814`, `PHerc0009B`, `PHerc0800_blank`, and all 13 GP scrolls. |
+| **Zero private or CC-BY-NC third-party weights** | Every single shipped checkpoint is 100% MIT. `DualPhysicsReaderV5-MIT` (2-ch) and `OpenReaderV5-MIT` (1-ch) are trained **100% from scratch** on the MIT `DomRusso2/reader-v5` architecture — **zero CC-BY-NC `reader-v5` weights, `sf3`, or private checkpoints are ever downloaded, loaded, distilled from, or shipped.** `ssr_r7_clean.pt` is `JasonW25/Scroll-Super-Resolution` (MIT, trained strictly on non-GP scrolls `PHerc0139`, `PHerc0500P2`, `PHercParis4`, `PHerc1667`). |
 
 ---
 
-## 2. Shipped Weights & Cleared Upstream Lineages
+## 3. Shipped v3 Weights & Cleared MIT Upstream Lineages
 
-| Component | Shipped File | Upstream Base (MIT Cleared) | Training Modification |
+| Component | Shipped File (HF `LeeXiangNO1/trigeo-ink-3d`) | Upstream Base (MIT Cleared) | v3 Zero-Leak Cleanroom Training (`488` shards) |
 |---|---|---|---|
+| `SSR r7_clean` | `weights/v3/ssr_r7_clean.pt` | `JasonW25/Scroll-Super-Resolution` (`MIT`, non-GP) | Unmodified MIT Fresnel deconvolution restorer (`2×` super-res downsampled back to native grid) |
 | `WSM-v2` | Auto-downloaded from `scrollprize/winding_surface_model_v2` | `scrollprize/winding_surface_model_v2` (`wsm_v2_ckpt_025000.pt`) | Unmodified |
-| `AtlasTopoNet v1.0` | `weights/atlas_topo_net_v1.safetensors` | `scrollprize/g256_compassrope_qknorm_step_781000` | Our Dec 2026 open-source MIT release (`LeeXiangNO1/atlas-topo-net`), trained strictly on non-GP scroll surfaces |
-| `m6_raw` | `weights/readers/m6_raw.pth` | `evilaliv3/rectina` (`m6/ckpt_020000.pth`) | Unmodified (PU floor `0.25`) |
-| `w2_m4pu_ep02` | `weights/readers/w2_m4pu_ep02.pth` | `evilaliv3/rectina` (`m4/ckpt_020000.pth`) | L2-anchored Wave-2 peel-mask parity fine-tune (533 compliant shards, PU floor `0.25`) |
-| `w2_arg_ep02` | `weights/readers/w2_arg_ep02.pth` | `ruiconte/argus-v3` (`argus-v3.pth`) | L2-anchored Wave-2 peel-mask parity fine-tune (533 compliant shards) |
-| `w2_rv3_ep08` | `weights/readers/w2_rv3_ep08.pth` | `domenicor046/reader-v3` (`reader-v3.pth`) | L2-anchored Wave-2 peel-mask parity fine-tune (533 compliant shards) |
-| `w2_v4pu_ep04` | `weights/readers/w2_v4pu_ep04.pth` | `domenicor046/reader-v4` (`reader-v4.pth`) | L2-anchored Wave-2 peel-mask parity fine-tune (533 compliant shards, PU floor `0.25`) |
-| `AtlasReaderV5-MIT v2` | `weights/readers/atlas_reader_v5_mit_v2.pth` | **Trained 100% from scratch** (MIT `DomRusso2/reader-v5` architecture, zero CC-BY-NC weights) | 2-stage + 5-MIT-teacher cleanroom training on 533 compliant 21-layer shards (`AutoFocus(16) + VolumetricReader + DepthPool`) |
-
-See [`compliance/WEIGHTS_SHA256_MANIFEST.json`](compliance/WEIGHTS_SHA256_MANIFEST.json) for full SHA-256 digests.
-
----
-
-## 3. Compliant Training Regions (`533` Stage-2 Shards + `72` Stage-3 Ablation Cubes = `605` Audited Entries)
-
-Full per-sample coordinate log: [`compliance/training_regions.csv`](compliance/training_regions.csv).
-
-### Stage-2 Wave-2 Peel-Mask Parity Corpus (533 Shards across 11 Scrolls)
-1. **Native `9.362 µm / 113 keV` non-GP labeled scrolls (183 shards):**
-   - `PHerc0139` training wraps only (`w035, w037, w039, w040, w041, w042, w043, w058`, plus `pag0`/`pag50` Paganin diversity — **`w044` strictly held out**): 138 shards
-   - `PHerc0841` (non-GP): 45 shards
-2. **Native `8.634–8.640 µm / 111–116 keV` non-GP labeled scrolls (46 shards):**
-   - `PHerc0500P2` (non-GP, `8.634 µm / 111 keV` & `9.362 µm`): 40 shards
-   - `PHerc0306B` (non-GP, via `vincentl065/herculaneum-ink-labels`): 6 shards
-3. **Physics-degraded `2.4 µm @ L2 -> 9 µm` non-GP scrolls & IR Fragments (172 shards):**
-   - `PHercParis4` (Scroll 1, non-GP): 110 shards
-   - `PHerc1667` (non-GP): 56 shards
-   - `Fragments` (IR optical truth, non-GP): 6 shards
-4. **Safe lower-2/3 GP blank/cavity hard-negative peeled slabs (132 shards, `>= 1,698` voxels below reserved Z, verified `0/40` ink by `m6_raw p99_med = 0.085–0.113`):**
-   - `PHerc0800` (39 shards): strictly disjoint from reserved top-1/3 (`z >= 16198`) AND eval `PHerc0800_blank` (`z = 10200`)
-   - `PHerc0268` (38 shards): strictly `>= 1,698` vox below reserved Z (`9888`)
-   - `PHerc0257` (31 shards): strictly `>= 1,698` vox below reserved Z (`12581`)
-   - `PHerc0125` (24 shards): strictly `>= 1,698` vox below reserved Z (`13893`)
-
-### Strictly Zero-Shot Held-Out Evaluation Scrolls (ZERO Training Pixels!)
-- `PHerc1447` (Grand Prize scroll — Legacy 3 crops + Blind 12-crop Lockbox)
-- `PHerc0814` (Legacy held-out crop)
-- `PHerc0139/w044` (held-out wrap)
-- `PHerc0009B` (excluded from `vincentl065` training to keep 2 Legacy eval crops 100% pure)
-- `PHerc0800_blank` (`z=10200..10456`, strictly disjoint from hard-negative Z)
-- All other Grand Prize scrolls (`PHerc0211, PHerc0358, PHerc0813, PHerc0826, PHerc0191, PHerc1203, PHerc1218, PHerc1545`)
+| `AtlasTopoNet v1.0` | `weights/atlas_topo_net_v1.safetensors` | `scrollprize/g256_compassrope_qknorm_step_781000` | Our Dec 2026 MIT release (`LeeXiangNO1/atlas-topo-net`), non-GP surfaces |
+| `m6_raw` | `weights/readers/m6_raw.pth` | `evilaliv3/rectina` (`m6/ckpt_020000.pth`) | Unmodified MIT (PU floor `0.25`) |
+| `w2zl_m4pu_ep02` | `weights/v3/native/w2zl_m4pu_ep02.pth` | `evilaliv3/rectina` (`m4/ckpt_020000.pth`) | Zero-`0841` Native Wave-2 peel-parity fine-tune (`488` shards, PU `0.25`) |
+| `w2zl_v4pu_ep04` | `weights/v3/native/w2zl_v4pu_ep04.pth` | `domenicor046/reader-v4` (`reader-v4.pth`) | Zero-`0841` Native Wave-2 peel-parity fine-tune (`488` shards, PU `0.25`) |
+| `w2zl_rv3_ep08` | `weights/v3/native/w2zl_rv3_ep08.pth` | `domenicor046/reader-v3` (`reader-v3.pth`) | Zero-`0841` Native Wave-2 peel-parity fine-tune (`488` shards) |
+| `w2zl_arg_ep02` | `weights/v3/native/w2zl_arg_ep02.pth` | `ruiconte/argus-v3` (`argus-v3.pth`) | Zero-`0841` Native Wave-2 peel-parity fine-tune (`488` shards) |
+| `m6_kd_soup` .. `arg_w3_soup` (5×) | `weights/v3/ssr/*.pth` | Same 5 cleared MIT foundations above | Zero-`0841` Dual-Domain SSR WiSE-FT / Self-KD soups (`488` shards, Native + SSR r7) |
+| `DualPhysicsReaderV5-MIT` (2-ch) | `weights/v3/dual_physics_reader_v5_mit_2ch.pth` | **Trained 100% from scratch** (MIT `DomRusso2/reader-v5` + Physics-Gating Stem) | Cleanroom 2-ch `[Native CT, SSR r7 CT]` training on `488` zero-`0841` shards + Fiber-Polarity head |
+| `OpenReaderV5-MIT` (1-ch) | `weights/v3/open_reader_v5_mit_1ch.pth` | **Trained 100% from scratch** (MIT `DomRusso2/reader-v5` architecture) | Cleanroom 1-ch Native CT drop-in MIT replacement for CC-BY-NC `Reader V5` on `488` zero-`0841` shards |
 
 ---
 
-## 4. Direct Links to All Required Public Training Data & Foundation Models
+## 4. Audited Zero-Leak Training Corpus (`488` Shards across 10 Scrolls)
 
-### Public Training Data Sources (100% Open Access)
-- **Vesuvius Challenge Open Data S3 Bucket (Non-GP Scrolls & Safe Lower-2/3 GP Blank Crops):**
-  - Root portal & official data catalog: https://scrollprize.org/data and https://dl.ash2txt.org/
-  - Non-GP labeled scrolls (`PHerc0139`, `PHerc0841`, `PHerc0500P2`, `PHerc0306B`, `PHercParis4`, `PHerc1667`, `Fragments`):
-    - https://vesuvius-challenge-open-data.s3.us-east-1.amazonaws.com/
-    - https://huggingface.co/datasets/vincentl065/herculaneum-ink-labels
-  - Safe lower-2/3 GP volumes used ONLY for blank/cavity hard-negative harvesting (`>= 1,698` voxels below reserved top-1/3 Z; verified in [`compliance/training_regions.csv`](compliance/training_regions.csv)):
-    - `PHerc0125` (reserved `z >= 13893`): https://vesuvius-challenge-open-data.s3.us-east-1.amazonaws.com/PHerc0125/volumes/20250821151825-9.362um-1.2m-113keV-masked.zarr
-    - `PHerc0257` (reserved `z >= 12581`): https://vesuvius-challenge-open-data.s3.us-east-1.amazonaws.com/PHerc0257/volumes/20250821151750-9.362um-1.2m-113keV-masked.zarr
-    - `PHerc0268` (reserved `z >= 9888`): https://vesuvius-challenge-open-data.s3.us-east-1.amazonaws.com/PHerc0268/volumes/20251110183117-8.640um-1.2m-116keV-masked.zarr
-    - `PHerc0800` (reserved `z >= 16198`): https://vesuvius-challenge-open-data.s3.us-east-1.amazonaws.com/PHerc0800/volumes/20250521135224-8.640um-1.2m-116keV-masked.zarr
+Full per-shard audit log: [`compliance/training_regions_v3_zeroleak.csv`](compliance/training_regions_v3_zeroleak.csv).
 
-### Cleared Upstream Foundation Models & Released Weights (100% MIT)
-- **TriGeoInk3D v1 & v2 Shipped Weights Bundle (MIT):** https://huggingface.co/LeeXiangNO1/trigeo-ink-3d
+1. **Native `9.362 µm / 113 keV` non-GP labeled scroll (`138` shards):**
+   - `PHerc0139` training wraps only (`w030, w035, w039, w040, w041, w043, w045, w058`, plus `pag0`/`pag50` Paganin diversity — **`w044` strictly held out**): `138` shards.
+   - *(Note: All `45` `PHerc0841` shards from v2 Stage-2 were completely removed for v3!)*
+2. **Native `8.634–8.640 µm / 111–116 keV` non-GP labeled scrolls (`46` shards):**
+   - `PHerc0500P2`: `40` shards (`8.634 µm / 111 keV` & `9.362 µm`)
+   - `PHerc0306B` (via `vincentl065/herculaneum-ink-labels`): `6` shards
+3. **Physics-degraded `2.4 µm @ L2 -> 9 µm` non-GP scrolls & IR Fragments (`172` shards):**
+   - `PHercParis4` (Scroll 1, non-GP): `110` shards
+   - `PHerc1667` (non-GP): `56` shards
+   - `Fragments` (IR optical ground truth, non-GP): `6` shards
+4. **Safe lower-2/3 GP blank/cavity hard-negative peeled slabs (`132` shards, `>= 1,742` voxels below reserved Z, verified `0/40` ink by `m6_raw`):**
+   - `PHerc0800` (`39` shards, `>= 1,742` vox below reserved `z >= 16198`, strictly disjoint from eval `PHerc0800_blank` `z=10200`)
+   - `PHerc0268` (`38` shards, `>= 2,032` vox below reserved `9888`)
+   - `PHerc0257` (`31` shards, `>= 2,525` vox below reserved `12581`)
+   - `PHerc0125` (`24` shards, `>= 4,037` vox below reserved `13893`)
+
+### Strictly Zero-Shot Held-Out Evaluation Scrolls (`0` Training Pixels!)
+- **`PHerc0846A`** (Official 7-sheet compressed-scroll benchmark, 280,000 pts)
+- **`PHerc0841`** (Official `villa#2877` 3-mesh benchmark, 60,213 pts — **100% zero-shot in v3!**)
+- **`PHerc1447`** (Grand Prize scroll — Legacy 3 crops + Blind 12-crop Lockbox)
+- **`PHerc0814`**, **`PHerc0139/w044`**, **`PHerc0009B`**, **`PHerc0800_blank`** (`z=10200..10456`)
+- **All other Grand Prize scrolls** (`PHerc0211, PHerc0358, PHerc0813, PHerc0826, PHerc0191, PHerc1203, PHerc1218, PHerc1545`)
+
+---
+
+## 5. Direct Links to Public Data & MIT Foundation Releases
+- **Vesuvius Challenge Open Data Portal:** https://scrollprize.org/data and https://vesuvius-challenge-open-data.s3.us-east-1.amazonaws.com/
+- **Herculaneum Ink Labels:** https://huggingface.co/datasets/vincentl065/herculaneum-ink-labels
+- **TriGeoInk3D v3 + OpenReaderV5-MIT + DualPhysicsReaderV5-MIT Weights (MIT):** https://huggingface.co/LeeXiangNO1/trigeo-ink-3d
+- **Open3DInk-Volumes OME-NGFF Zarr Dataset (MIT):** https://huggingface.co/datasets/LeeXiangNO1/open-3d-ink-volumes
+- **Scroll-Super-Resolution (`r7_clean.pt`, MIT):** https://github.com/JasonW25/Scroll-Super-Resolution
 - **Winding Surface Model v2 (`WSM-v2`):** https://huggingface.co/scrollprize/winding_surface_model_v2
-- **DINOvol Backbone (`AtlasTopoNet v1.0` base):** https://huggingface.co/scrollprize/g256_compassrope_qknorm_step_781000
-- **AtlasTopoNet v1.0 (MIT):** https://huggingface.co/LeeXiangNO1/atlas-topo-net (code: https://github.com/laoniandisko/atlas-topo-net)
+- **AtlasTopoNet v1.0 (MIT):** https://huggingface.co/LeeXiangNO1/atlas-topo-net
 - **Auto-Umbilicus 27-Scroll Axis JSONs (MIT):** https://github.com/laoniandisko/vesuvius-auto-umbilicus
 - **Cleared 2.5D Ink Reader Foundations (MIT):**
   - `Rectina M6` & `Rectina M4`: https://huggingface.co/evilaliv3/rectina
   - `argus-v3`: https://huggingface.co/ruiconte/argus-v3
   - `reader-v3`: https://huggingface.co/domenicor046/reader-v3
   - `reader-v4`: https://huggingface.co/domenicor046/reader-v4
+  - `reader-v5` (architecture only, MIT): https://github.com/DomRusso2/reader-v5

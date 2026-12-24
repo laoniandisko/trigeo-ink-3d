@@ -1,0 +1,133 @@
+{
+  "dual_physics_reader_v5_mit_2ch": {
+    "in_ch": 2,
+    "epoch": 12,
+    "widths": [
+      24,
+      64,
+      128,
+      256,
+      384,
+      512
+    ],
+    "eval_20crop": {
+      "leg_roc": 0.8005477729058059,
+      "leg_pr": 0.8202236435941105,
+      "lb_roc": 0.751336002093412,
+      "lb_pr": 0.7417647435397549,
+      "lb_d0_roc": 0.7471221007469387,
+      "lb_bleed35": 0.8047194651929578,
+      "pol_acc": 0.902097643315736,
+      "blank_max": 0.9938487410545349,
+      "blank_gt35": 10.221850872039795
+    },
+    "training_manifest": "phase2_master_train_manifest_zero0841.jsonl (488 shards, 0 PHerc0841, 0 PHerc0846A, 0 GP eval)"
+  },
+  "open_reader_v5_mit_1ch": {
+    "champion": "soup_ep12_pro8_a0.65",
+    "eval_20crop_exact_robust_mad": {
+      "leg_roc": 0.8505,
+      "leg_pr": 0.8557,
+      "lb_roc": 0.7254,
+      "lb_pr": 0.6971,
+      "lb_d0_roc": 0.7271,
+      "lb_bleed35": 0.831,
+      "blank_max": 0.9177,
+      "blank_gt35_pct": 10.8348
+    },
+    "all_candidates": [
+      {
+        "name": "ep12_zero0841",
+        "eval": {
+          "leg_roc": 0.7398,
+          "leg_pr": 0.7608,
+          "lb_roc": 0.6244,
+          "lb_pr": 0.617,
+          "lb_d0_roc": 0.6287,
+          "lb_bleed35": 0.75,
+          "blank_max": 0.9688,
+          "blank_gt35_pct": 15.099
+        }
+      },
+      {
+        "name": "pro_ep04",
+        "eval": {
+          "leg_roc": 0.8123,
+          "leg_pr": 0.8224,
+          "lb_roc": 0.7409,
+          "lb_pr": 0.7144,
+          "lb_d0_roc": 0.7401,
+          "lb_bleed35": 12.578,
+          "blank_max": 0.9995,
+          "blank_gt35_pct": 5.0725
+        }
+      },
+      {
+        "name": "pro_ep08",
+        "eval": {
+          "leg_roc": 0.8254,
+          "leg_pr": 0.8379,
+          "lb_roc": 0.7434,
+          "lb_pr": 0.7102,
+          "lb_d0_roc": 0.7446,
+          "lb_bleed35": 12.977,
+          "blank_max": 0.9937,
+          "blank_gt35_pct": 6.0528
+        }
+      },
+      {
+        "name": "soup_ep12_pro8_a0.20",
+        "eval": {
+          "leg_roc": 0.7874,
+          "leg_pr": 0.8052,
+          "lb_roc": 0.665,
+          "lb_pr": 0.653,
+          "lb_d0_roc": 0.6699,
+          "lb_bleed35": 0.76,
+          "blank_max": 0.9829,
+          "blank_gt35_pct": 14.6697
+        }
+      },
+      {
+        "name": "soup_ep12_pro8_a0.35",
+        "eval": {
+          "leg_roc": 0.8102,
+          "leg_pr": 0.8214,
+          "lb_roc": 0.6914,
+          "lb_pr": 0.6753,
+          "lb_d0_roc": 0.6939,
+          "lb_bleed35": 0.775,
+          "blank_max": 0.9999,
+          "blank_gt35_pct": 15.6075
+        }
+      },
+      {
+        "name": "soup_ep12_pro8_a0.50",
+        "eval": {
+          "leg_roc": 0.8306,
+          "leg_pr": 0.8401,
+          "lb_roc": 0.7158,
+          "lb_pr": 0.6938,
+          "lb_d0_roc": 0.717,
+          "lb_bleed35": 0.795,
+          "blank_max": 0.9718,
+          "blank_gt35_pct": 13.1202
+        }
+      },
+      {
+        "name": "soup_ep12_pro8_a0.65",
+        "eval": {
+          "leg_roc": 0.8505,
+          "leg_pr": 0.8557,
+          "lb_roc": 0.7254,
+          "lb_pr": 0.6971,
+          "lb_d0_roc": 0.7271,
+          "lb_bleed35": 0.831,
+          "blank_max": 0.9177,
+          "blank_gt35_pct": 10.8348
+        }
+      }
+    ],
+    "training_manifest": "phase2_master_train_manifest_zero0841.jsonl (488 shards, 0 PHerc0841, 0 PHerc0846A, 0 GP eval)"
+  }
+}
