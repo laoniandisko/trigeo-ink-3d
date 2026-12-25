@@ -108,6 +108,27 @@ Verified live zero-cache through standalone inference ([`compliance/v3_live_stan
 - **Honest Trade-Off Note:** Purging `PHerc0841` and shifting to Dual-Physics raised Blind Lockbox 12 to an all-time high (`0.8432 / 0.8384`) and cut `PHerc0800_blank` peak probability by `19.1%` vs `v2` (`0.3208 → 0.2594`), while Legacy 7-Seg dipped `-1.68 pp` ROC (`0.8824 → 0.8656`) and `bleed35` remains `0.837` (with 2/12 Lockbox crops `w060_lb03/lb04` slightly above `1.0`).
 - **Exterior-Mutation Locality Proof (`<= 2.50 mm`):** Replacing every exterior voxel outside `256³` with uniform random noise `[0..255]` yields **`max |u8_diff| = 0`** (`passed: true`).
 
+### D. Third-Party Community Benchmark: `OneSheet Bench-Full` (`15,679,236` SHA-256-Verified Pixels, Zero Tuning)
+
+Evaluated with unmodified `onesheet-bench/bench.py` on the released 17-layer [`praysimanjuntak/onesheet`](https://github.com/praysimanjuntak/onesheet/blob/main/docs/ink.md#bench-full) `v0.9.0` kit (`SHA256 = 3eadc174...`, `384 px` tiles, `192 px` stride Hann blending, unclamped pure-forward probabilities to respect `bench.py`'s indivisible-tie rule, zero per-scroll tuning; full report in [`compliance/v3_onesheet_bench_full.json`](compliance/v3_onesheet_bench_full.json)):
+
+> **Strict Zero-Shot Disclosure:** Our `488`-shard `v3` training corpus contains **`0` pixels** from `PHerc0841`, `PHerc1447`, and `PHerc0846B` (`14,751,071` labeled pixels = `94.1%` of `bench-full`), and **`6` shards** from `PHerc0306B` (via `vincentl065/herculaneum-ink-labels`). We therefore headline the **3 strictly unseen scrolls (`0841`, `1447`, `0846B`)** first and mark `0306B*` explicitly.
+
+| Surface Reader (`384 px`, `192` stride) | License | `PHerc0841` *(0-shot)* FPR@80 ↓ | `PHerc1447` *(0-shot)* FPR@80 ↓ | `PHerc0846B` *(0-shot)* FPR@80 ↓ | **3 Unseen Scrolls Mean** (`14.75M` px) FPR@80 ↓ / AP ↑ / AUC ↑ | *4-Scroll Mean (incl. `0306B*`)* FPR@80 ↓ / AP ↑ / AUC ↑ |
+|---|---|---:|---:|---:|---:|---:|
+| `Reader V3` *(published `onesheet`)* | MIT | `22.80%` | `36.33%` | `12.36%` | `23.83%` / `0.7279` / `0.8635` | `19.99%` / `0.7708` / `0.8857` |
+| `Argus V3` *(published `onesheet`)* | MIT | `19.14%` | `34.27%` | `10.94%` | `21.45%` / `0.7362` / `0.8713` | `17.16%` / `0.7835` / `0.8957` |
+| `Rectina M6` *(published `onesheet`)* | MIT | `20.21%` | `33.74%` | `10.02%` | `21.32%` / `0.7344` / `0.8748` | `17.31%` / `0.7827` / `0.8979` |
+| `Reader V5` *(published `onesheet`)* | **CC-BY-NC** | `19.76%` | **`27.21%`** | **`6.48%`** | **`17.82%` / `0.7786` / `0.8951`** | **`14.78%` / `0.8149` / `0.9121`** |
+| **`TriGeoInk3D v3` Native 5-Lineage (`raw`)** | **100% MIT** | `18.23%` | **`31.26%`** | **`9.95%`** | `19.81%` / `0.7577` / `0.8818` | `15.40%` / `0.8089` / `0.9072`* |
+| **`TriGeoInk3D v3` Native 5-Lineage (`DoG0.35`)** | **100% MIT** | `17.82%` | `31.54%` | `10.01%` | **`19.79%` / `0.7587` / `0.8822`** | **`15.31%` / `0.8104` / `0.9077`*** |
+| **`TriGeoInk3D v3` Dual-Physics 10-Reader** | **100% MIT** | **`17.32%`** | `31.73%` | `10.67%` | `19.91%` / `0.7548` / `0.8817` | `15.43%` / `0.8073` / `0.9074`* |
+| **`TriGeoInk3D v3` SSR 5-Lineage (`r7_clean`)** | **100% MIT** | **`17.18%`** | `34.73%` | `14.01%` | `21.97%` / `0.7281` / `0.8725` | `17.22%` / `0.7853` / `0.8995`* |
+
+- **New Best Overall on `PHerc0841` (Zero-Shot, Beating Even CC-BY-NC `Reader V5`):** `v3` SSR 5-Lineage (`17.18%`) and Dual-Physics 10-Reader (`17.32%`, with `20260220213127 = 7.34%` and hard wrap `20260220214732 = 23.02%` vs. `Reader V5`'s `31.6%`, `-8.6 pp`) outperform every published reader on `onesheet` (`Argus V3` `19.14%`, `Reader V5` `19.76%`, `Rectina M6` `20.21%`, `Reader V3` `22.80%`).
+- **New MIT SOTA Across All 3 Unseen Scrolls (`14.75M` px):** `v3` Native 5-Lineage (`19.79%` FPR@80 / `0.7587` AP / `0.8822` AUC) beats `Reader V3`, `Argus V3`, and `Rectina M6` on **3 / 3 unseen scrolls**.
+- **Automatic Layer-Order Polarity (`8 / 8 = 100%`, Zero Reversals):** On `onesheet`'s 8 windows, both `OpenReaderV5-MIT (1-ch)` (min margin `+0.309`) and `DualPhysicsReaderV5-MIT (2-ch)` (min margin **`+1.835`** on `20260220214732`, where CC-BY-NC `Reader V5` was undecided/reversed `0.428 vs 0.504`) correctly identified forward polarity on **`8 / 8`** windows (vs. `Reader V5`'s `6 / 8` decided). *(Honest note: standalone from-scratch `OpenReaderV5-MIT 1-ch / 2-ch` on edge-padded `17→21` slabs still lags pretrained surface ensembles on standalone 2D FPR@80 — `33.3% / 34.7%` 4-scroll — and is best used for polarity orientation & 3D AutoFocus fusion.)*
+
 ---
 
 ## 2. Four Core Contributions (Method + Open Community Infrastructure)
