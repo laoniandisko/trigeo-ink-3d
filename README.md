@@ -17,7 +17,9 @@
 
 ![TriGeoInk3D v3 6-Scroll Zero-Shot 3D Ink Master Gallery](assets/TriGeoInk3D_v3_MultiScroll_Master_Gallery.png)
 
-> **Animated Documentary Short Film (46 s, 1280×720, 30 fps, H.264 + ambient cello score, `< 6 MB` Discord-ready):** [`assets/TriGeoInk3D_v3_Voices_Beneath_The_Ash.mp4`](assets/TriGeoInk3D_v3_Voices_Beneath_The_Ash.mp4) — *"Voices Beneath the Ash"*: an 18th-century copperplate-engraving historical dramatization of Herculaneum 79 AD dissolving into real zero-shot `TriGeoInk3D v3` 3D ink reveals across `PHerc0841` (3 wraps `0.112 mm` apart), `PHerc1447` (`116 keV` Blind Lockbox), `PHerc0009B`, `PHerc0814`, `PHerc0211` (`v2`, 3 literary lines), `PHerc0846B` (0-shot stress test), and `PHerc0800_blank` (`0.0000%` FP).
+> **Hand-Crafted Pure-SVG Cartoon Short Film (41 s, 1280×720, 30 fps, H.264 + bespoke Mediterranean lyre & cello score, `6.92 MB` Discord-ready):** [`assets/TriGeoInk3D_v3_Philodemus_Cartoon.mp4`](assets/TriGeoInk3D_v3_Philodemus_Cartoon.mp4) — *"Philodemus & The Scroll of Pleasure"*: a two-character hand-crafted SVG vector cartoon in the Villa of the Papyri expounding the verified Epicurean passage on scarcity and pleasure from **PHerc. Paris. 4 (Scroll 1, Vesuvius Challenge 2023 Grand Prize)**, dissolving through the 79 AD eruption into a 2026 synchrotron X-ray CT scan and real `TriGeoInk3D v3` zero-shot 3D ink plates.
+>
+> **Animated Copperplate Documentary Short Film (46 s, `5.55 MB`):** [`assets/TriGeoInk3D_v3_Voices_Beneath_The_Ash.mp4`](assets/TriGeoInk3D_v3_Voices_Beneath_The_Ash.mp4) — *"Voices Beneath the Ash"*: an 18th-century copperplate-engraving historical dramatization of Herculaneum 79 AD dissolving into real zero-shot `TriGeoInk3D v3` 3D ink reveals across `PHerc0841` (3 wraps `0.112 mm` apart), `PHerc1447` (`116 keV` Blind Lockbox), `PHerc0009B`, `PHerc0814`, `PHerc0211` (`v2`, 3 literary lines), `PHerc0846B` (0-shot stress test), and `PHerc0800_blank` (`0.0000%` FP).
 >
 > **Dedicated `PHerc0841` Optical Flyover (`4.09 MB`):** [`assets/TriGeoInk3D_v3_PHerc0841_cinema_flyover.mp4`](assets/TriGeoInk3D_v3_PHerc0841_cinema_flyover.mp4).
 
